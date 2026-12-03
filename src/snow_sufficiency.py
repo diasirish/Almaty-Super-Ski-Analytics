@@ -21,7 +21,7 @@ Three measurements, all over ground inside the drawn boundary:
 
 What this cannot do: give a snow depth, a water volume or a cost. Depth is not
 observable from these sensors, and the modelled depth ERA5-Land carries belongs
-to a 9 km cell at a single elevation. METHODS section 22 says so in full.
+to a 9 km cell at a single elevation. METHODS section 21 says so in full.
 """
 from __future__ import annotations
 

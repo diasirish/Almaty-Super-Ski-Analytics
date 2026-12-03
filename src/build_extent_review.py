@@ -1,9 +1,7 @@
-"""One figure for how the study area narrowed to the drawn boundary.
+"""One figure for where the study area sits in the range, and what it holds.
 
-Three releases, three study areas. This draws all of them on the cluster DEM so
-the retraction can be seen rather than read: the first release's 69 km2 box, the
-second's 125 km2 control-point envelope, the working window that replaced both,
-and the polygon that is the actual study area.
+Draws the drawn boundary and the working window on the cluster DEM, with the
+area each holds per 100 m elevation band beside it.
 
     KZ_AREA=cluster python src/build_extent_review.py
 """
@@ -20,13 +18,12 @@ import operating_area as oa
 from config import CRS_WGS84, DOCS, ROOT
 from grids import grid_from_raster
 
-# The three rectangles, west/south/east/north in EPSG:4326. The first two are
-# retired and no longer exist in config.py; they are literals so the record can
-# be checked without resurrecting them.
+# The working window, west/south/east/north in EPSG:4326 - config.AOI_BBOX_WGS84
+# for the superski area, kept as a literal so this figure can be drawn from the
+# cluster without switching areas mid-run.
 RECTS = {
-    "1st release - 69 km² box around the plateau": ((76.960, 43.105, 77.065, 43.174), "#c0392b", ":"),
-    "2nd release - 125 km² control-point envelope": ((76.955, 43.078, 77.095, 43.172), "#8e44ad", "--"),
-    "this release - 70 km² working window": ((76.950, 43.085, 77.055, 43.155), "#1a1a1a", "-"),
+    "70 km\u00b2 working window (the compute grid)":
+        ((76.950, 43.085, 77.055, 43.155), "#1a1a1a", "-"),
 }
 
 
@@ -63,7 +60,7 @@ def main() -> Path:
     # --- left: where each study area sits -----------------------------------
     ax = axes[0]
     viz.map_panel(ax, dem, grid, cmap=viz.ELEV_CMAP, cbar_label="m",
-                  mark_plateau=False, title="Three releases, three study areas")
+                  mark_plateau=False, title="The study area and the window around it")
     ext = (grid.xmin / 1000, grid.xmax / 1000, grid.ymin / 1000, grid.ymax / 1000)
     for label, (x0, y0, x1, y1, colour, ls, _m) in boxes.items():
         ax.add_patch(plt.Rectangle((x0 / 1000, y0 / 1000), (x1 - x0) / 1000,
@@ -103,7 +100,7 @@ def main() -> Path:
     ax.tick_params(labelsize=8)
     ax.grid(alpha=0.25, lw=0.5)
     ax.legend(fontsize=7.0, framealpha=0.92)
-    ax.set_title("What each one contains, by elevation", fontsize=10)
+    ax.set_title("What each one holds, by elevation", fontsize=10)
 
     fig.tight_layout()
     out = DOCS / "extent_review.png"

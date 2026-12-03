@@ -91,10 +91,10 @@ def build():
     bullet(c, "So the boundary is drawn, and nothing stands in for it.",
            f"{oa.raster_area_ha:,.0f} ha over {int(oa.n_vertices)} vertices, digitised over imagery \u2014 "
            f"{100*oa.share_of_stated:.0f} % of the stated territory, and not an official line. Every "
-           f"figure in this deck is read inside it. Two earlier releases reported "
-           f"medians over author-chosen rectangles of 69 and 125 km\u00b2, and over two "
-           f"synthetic 1,022 ha footprints; all four reached into ground no one plans "
-           f"to ski on, and all four are withdrawn.",
+           f"figure in this deck is read inside it. A rectangle would be the wrong "
+           f"unit here: the named features on the general plan run down to Medeu at "
+           f"the city edge, so any box containing them reaches about 3 km north of "
+           f"anywhere skiing is planned, over the dacha belt below 1,775 m.",
            xs[1], ytop, COL, WARM)
     bullet(c, "December sun is not where you expect it.",
            f"Median direct sun across the whole of December is {dsun.median_sun_h:.0f} h inside the "
@@ -150,13 +150,11 @@ def build():
                 "both published mixes are reported side by side.",
              M, y, 420, size=10.0, leading=13.4)
     y -= 6
-    y = para(c, f"The easy-terrain budget closes with room: the binding constraint on a "
-                f"beginner-led resort here is not how much gentle ground exists. An "
-                f"earlier draft of this deck put the same arithmetic at up to 101 % of "
-                f"available ground; that figure combined a synthetic footprint with the "
-                f"conflated 70 %, and both are withdrawn. What a 30 m DEM still cannot show "
-                f"is whether two gentle benches can be joined by a lift \u2014 a survey "
-                f"question, and it is in the handover table on slide 4.",
+    y = para(c, f"The easy-terrain budget closes with room: the binding constraint "
+                f"on a beginner-led resort here is not how much gentle ground exists, "
+                f"but how it is arranged. What a 30 m DEM cannot show is whether two "
+                f"gentle benches can be joined by a lift \u2014 a survey question, and "
+                f"it is in the handover table on slide 4.",
              M, y, 420, size=10.0, leading=13.4, color=INK)
 
     img, ix, iy, iw, ih = fit(OA_PNG / "07_gentle_ground.png", 480, 86, 446, 200)
@@ -178,8 +176,8 @@ def build():
            f"{inv[inv.place=='Shymbulak'].lift_km.iloc[0]:.1f} km and "
            f"{int(inv[inv.place=='Shymbulak'].pistes.iloc[0])} pistes; Oi-Qaragai "
            f"{int(inv[inv.place=='Oi-Qaragai'].lifts.iloc[0])} lifts / "
-           f"{inv[inv.place=='Oi-Qaragai'].lift_km.iloc[0]:.1f} km. The earlier release used the OSM "
-           f"winter-sports polygons, 2.2 and 1.0 km\u00b2, which understated both resorts.",
+           f"{inv[inv.place=='Oi-Qaragai'].lift_km.iloc[0]:.1f} km. The OSM winter-sports "
+           f"polygons, 2.2 and 1.0 km\u00b2, understate both resorts and are not used.",
            M, ytop, COL)
     bullet(c, "Then hold altitude and gradient constant.",
            "Every area is cut to 15\u201335\u00b0 and compared band by 200 m band, a band "

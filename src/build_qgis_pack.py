@@ -29,16 +29,6 @@ from viz import hillshade
 
 QGIS = ROOT / "qgis"
 
-# The rectangles earlier releases reported over, kept as literals so a reader can
-# see where they sat without them existing in config.py any more.
-RETIRED = {
-    "retired: 1st release, 69 km2 box around the plateau":
-        (76.960, 43.105, 77.065, 43.174),
-    "retired: 2nd release, 125 km2 control-point envelope":
-        (76.955, 43.078, 77.095, 43.172),
-}
-
-
 def _ring(bb):
     w, s, e, n = bb
     return [[[w, s], [e, s], [e, n], [w, n], [w, s]]]
@@ -56,15 +46,11 @@ def main() -> None:
                   G, nodata=-9999, description="hillshade for drawing on")
 
     feats = [{"type": "Feature",
-              "properties": {"label": "current working window (the compute grid)",
+              "properties": {"label": "working window (the compute grid)",
                              "status": "current",
-                             "note": "the drawn boundary's own envelope plus a 1 km margin"},
+                             "note": "the drawn boundary's own envelope plus a 1 km margin; "
+                                     "never a reporting unit"},
               "geometry": {"type": "Polygon", "coordinates": _ring(AOI_BBOX_WGS84)}}]
-    for label, bb in RETIRED.items():
-        feats.append({"type": "Feature",
-                      "properties": {"label": label, "status": "retired",
-                                     "note": "not a study area; kept for reference only"},
-                      "geometry": {"type": "Polygon", "coordinates": _ring(bb)}})
     (QGIS / "03_reference_extents.geojson").write_text(json.dumps(
         {"type": "FeatureCollection",
          "crs": {"type": "name", "properties": {"name": CRS_WGS84}},
@@ -81,8 +67,7 @@ def main() -> None:
     print(f"window   {G.width} x {G.height} @ {G.res:.0f} m, "
           f"{[round(v) for v in G.bounds]}, {G.crs}")
     print(f"rasters  dem_30m.tif, slope_deg.tif, hillshade.tif")
-    print(f"extents  {len(feats)} rectangles written "
-          f"(1 current, {len(RETIRED)} retired)")
+    print(f"extents  {len(feats)} rectangle written (the working window)")
     print(f"osm      {n_feat} features clipped to the window + 2 km")
 
 

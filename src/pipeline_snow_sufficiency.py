@@ -278,7 +278,7 @@ def figure(poly, dem20, slope20, m20, median_span, S2, summary_df, making_df,
         "hours with wet-bulb temperature below each threshold, from hourly ERA5-Land "
         f"temperature and humidity carried from a 2,235 m cell to band elevation at "
         f"{LAPSE_RATE_C_PER_KM} °C/km — a standard gradient, not a measured one, swept "
-        "across ±2 °C in snowmaking_lapse_sensitivity.csv. METHODS §22."))
+        "across ±2 °C in snowmaking_lapse_sensitivity.csv. METHODS §21."))
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@
 #
 # Everything is computed by `src/snow_sufficiency.py` and run end to end by
 # `src/pipeline_snow_sufficiency.py`. This notebook calls that module rather than
-# reimplementing it, so the tables, the figure, `METHODS.md` §22 and this page
+# reimplementing it, so the tables, the figure, `METHODS.md` §21 and this page
 # cannot drift apart.
 #
 # > **Nothing here is a forecast, a snow depth or a snowmaking budget.** Four
@@ -429,7 +429,7 @@ PS.figure(poly, DEM20, SLOPE20, M20, median_span, S2, SUMMARY, MAKING,
 #   and is the one addition that would turn "never seen to break" into a
 #   measurement. `DATA.md` §8 says why it is not here yet.
 #
-# `METHODS.md` §22 is the full method; `DATA.md` §6.1 is where the hourly series
+# `METHODS.md` §21 is the full method; `DATA.md` §6.1 is where the hourly series
 # comes from and §11 lists the published work this chapter leans on.
 
 # %% [markdown]

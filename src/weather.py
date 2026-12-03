@@ -218,7 +218,7 @@ def wet_bulb_c(t_c, rh_pct, p_hpa, psychrometric_const=6.6e-4, iters: int = 40):
     dry corner; over the conditions here it reads 0.4-0.7 C colder than this
     solution, which would over-count snowmaking hours. `stull_wet_bulb_c` is
     kept alongside so the comparison can be reported rather than asserted -
-    METHODS section 22 does that.
+    METHODS section 21 does that.
     """
     t = np.asarray(t_c, dtype="float64")
     rh = np.clip(np.asarray(rh_pct, dtype="float64"), 1.0, 100.0)
@@ -255,7 +255,7 @@ def at_elevation(df: pd.DataFrame, target_m: float, cell_m: float,
 
     This is a fixed gradient applied to a 9 km reanalysis cell. It is not a
     measured local lapse rate, and winter inversions in the Almaty valley break
-    it. METHODS section 22 says so, and names what would replace it.
+    it. METHODS section 21 says so, and names what would replace it.
     """
     dz_km = (target_m - cell_m) / 1000.0
     out = df.copy()

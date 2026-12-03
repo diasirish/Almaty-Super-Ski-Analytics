@@ -9,7 +9,7 @@ Every number quoted in `README.md` and in the two PDFs comes from a CSV written
 by that code into `outputs/superski/tables/` or `outputs/cluster/tables/`.
 
 This file is **what is done with the data**: formulas, thresholds, masks,
-validation and limits, in 22 sections. **[`DATA.md`](DATA.md) is where the data came from** —
+validation and limits, in 21 sections. **[`DATA.md`](DATA.md) is where the data came from** —
 every dataset with its endpoint, resolution, epoch, projection, datum, licence
 and the cost of relying on it. Each source is named below where it is used and
 documented in full there.
@@ -836,29 +836,9 @@ matplotlib, reportlab.
 
 ---
 
-## 21. Provenance of this document
+## 21. Snow sufficiency on the pistes
 
-This release reports one study area, the drawn polygon, and nothing else. It did
-not start there. Two earlier releases reported over author-chosen rectangles —
-69 km² and then 125 km² — and over two synthetic 1,022 ha footprints built by a
-module that no longer exists. All of them covered ground well outside anywhere
-skiing is planned, and every figure derived from them is withdrawn. Notebook 06
-section 1 holds the measurement that forced the change, and the git history holds
-the rest.
-
-Nothing above is inherited from those releases without being recomputed on the
-current window and masked to the current boundary.
-
-Section 22 was added on 25 November 2026, after the rest. It answers a question
-the earlier sections do not: whether the snow that is there adds up to a season
-on the ground that will carry pistes. It introduced one new dataset — hourly
-ERA5-Land and ERA5 — and no change to anything already published.
-
----
-
-## 22. Snow sufficiency on the pistes
-
-Added 25 November 2026. Everything above answers *where* snow is and *how often*
+Everything above answers *where* snow is and *how often*
 a pixel looked like snow. None of it answers the operator's question: will the
 ground that carries pistes hold snow long enough, without breaking, and where it
 will not, can the missing snow be made? This section is that question, measured
@@ -869,7 +849,7 @@ Code: `src/snow_sufficiency.py` and `src/snow.season_span`, run by
 every table printed and the reasoning in between, is
 `notebooks/07_snow_sufficiency.ipynb`.
 
-### 22.1 Where it is measured
+### 21.1 Where it is measured
 
 Two readings of "piste ground", carried side by side rather than picking one,
 both inside the drawn boundary and on the 20 m snow grid:
@@ -887,7 +867,7 @@ real elevation range behind every row, because the boundary cuts several bands
 in half. The gentle bands sum to 361.7 ha against the 364 ha section 10 reports
 on the 30 m grid: the same ground, counted on a finer mesh.
 
-### 22.2 The observed season, and why it is a lower bound
+### 21.2 The observed season, and why it is a lower bound
 
 `snow.season_span` walks one season's valid observations twice. The first pass
 records, per pixel, the first and the last date with a snow detection. The
@@ -921,7 +901,7 @@ is not. `seasons_resolved` means nothing where censoring is high, and the
 column sits next to `max_left_censored_share` and `max_right_censored_share` so
 it cannot be read alone.
 
-### 22.3 Continuity: the cover was never seen to break
+### 21.3 Continuity: the cover was never seen to break
 
 `breaks` counts snow-free valid observations strictly inside the span, and
 `continuity` is snow looks over snow-plus-free looks inside it. Across every
@@ -930,10 +910,10 @@ band and season the median is **0 breaks** and continuity 0.97–1.00.
 This is a weaker statement than it looks, and the limit is worth stating
 plainly: with 15–25 looks spread over six months, the median gap between usable
 observations is about twelve days, so **no thaw shorter than that is visible**.
-"Never seen to break" is not "never broke". Section 22.5 measures, from an
+"Never seen to break" is not "never broke". Section 21.5 measures, from an
 independent dataset, what the satellite is too sparse to see.
 
-### 22.4 The snowmaking window
+### 21.4 The snowmaking window
 
 Hourly ERA5-Land temperature, relative humidity and dew point, with surface
 pressure and precipitation from ERA5, at the plateau reference point —
@@ -990,7 +970,7 @@ that range. A measured local lapse rate from Kazhydromet station pairs would
 replace this entirely, and that is the single cheapest improvement available to
 this section.
 
-### 22.5 Joining the two: what the weather did inside the observed season
+### 21.5 Joining the two: what the weather did inside the observed season
 
 For each band and season the window runs from that band's median first snow
 detection to its median last one — not the calendar season — so the counts
@@ -1004,7 +984,7 @@ answer "what happened to the snow that was actually there". Windows shorter than
   rather than taken from ERA5's own, which belongs to a 31 km cell at 2,235 m
 * **melting degree-days**: the sum of positive daily mean temperatures
 
-### 22.6 What this section cannot tell you
+### 21.6 What this section cannot tell you
 
 * **No depth, no water volume, no cost.** Nothing here is a snowmaking budget.
   Production rate depends on water supply, pumping capacity and gun type, none
@@ -1014,7 +994,7 @@ answer "what happened to the snow that was actually there". Windows shorter than
 * **One reanalysis cell.** Every temperature here descends from a single point,
   spread across 1,775–3,291 m by a fixed gradient. There is no local wind, no
   cold-air pooling and no valley inversion in it.
-* **The satellite cannot see short thaws**, as 22.3 says, so continuity is an
+* **The satellite cannot see short thaws**, as 21.3 says, so continuity is an
   upper bound on how continuous the cover really was.
 * **Four seasons is not a climatology.** Nothing here is a forecast, and no
   probability is attached to any of it.

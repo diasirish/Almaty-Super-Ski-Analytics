@@ -268,7 +268,7 @@ labels the source in both the data and the metadata file. Every reanalysis
 column in this release names which model it came from.
 
 **The hourly series was added on 25 November 2026**, for the snowmaking window
-in `METHODS.md` §22: wet-bulb temperature needs temperature, humidity and
+in `METHODS.md` §21: wet-bulb temperature needs temperature, humidity and
 pressure at the hour, not the day. ERA5-Land serves neither precipitation nor
 surface pressure at this point, so both come from ERA5; pressure is dominated
 by elevation and both models report the same 2,235 m here, so the coarser grid
@@ -281,7 +281,7 @@ the elevation of the requested point from its own terrain model and shifts
 temperature from the cell's orography to that height at a standard 6.5 °C/km.
 This project's Copernicus DEM gives 2,238 m at the same coordinate, so the two
 independent terrain models agree there to **3 m**. Everything below that
-elevation in §22 is carried down by the same fixed gradient, stated and swept
+elevation in §21 is carried down by the same fixed gradient, stated and swept
 across ±2 °C, because it is the largest assumption in that section.
 
 One ERA5-Land cell is ~9 km across against an operating area of 17.8 km²
@@ -413,8 +413,7 @@ is inside and what is only margin so the distinction can be checked. The 404 km�
 cluster answers the questions that are about the range rather than the site.
 
 `METHODS.md` §2 has the full geometry, the grid construction and the contract in
-`src/operating_area.py`; `METHODS.md` §21 records that the study area moved twice
-before settling here.
+`src/operating_area.py`.
 
 ---
 
@@ -428,11 +427,11 @@ decide what counts as what. Each is named where it is used.
 | Horn, B.K.P. (1981), *Hill shading and the reflectance map* | the 3×3 slope and aspect operator | `METHODS.md` §3 |
 | Dozier, J. & Frew, J. (1990), *Rapid calculation of terrain parameters* | sky view factor | §3 |
 | BC *All Season Resort Guidelines*, Ch. II | the green/blue/red/black gradient classes, a Canadian convention and not a Kazakh standard | §8 |
-| Buck, A.L. (1996), *Buck Research CR-1A manual* | saturation vapour pressure over water | §22.4 |
-| Stull, R. (2011), *Wet-bulb temperature from relative humidity and air temperature*, J. Appl. Meteor. Climatol. 50, [doi:10.1175/JAMC-D-11-0143.1](https://doi.org/10.1175/JAMC-D-11-0143.1) | the closed-form wet bulb this release checks itself against, and does not use | §22.4 |
-| López-Moreno, J.I. et al. (2018), *Air and wet bulb temperature lapse rates and their impact on snowmaking in a Pyrenean ski resort*, Theor. Appl. Climatol., [doi:10.1007/s00704-018-2448-y](https://doi.org/10.1007/s00704-018-2448-y) | snowmaking hours defined as hours with wet bulb below −2 °C, and the lapse-rate problem this release inherits | §22.4 |
-| NSW *Climate change impacts on alpine snowmaking conditions* | a second use of the −2 °C threshold, and the finding that relative changes are insensitive to which threshold is picked | §22.4 |
-| TechnoAlpin wet-bulb calculator (equipment maker) | the ≈ −2.5 °C start-up figure quoted by industry | §22.4 |
+| Buck, A.L. (1996), *Buck Research CR-1A manual* | saturation vapour pressure over water | §21.4 |
+| Stull, R. (2011), *Wet-bulb temperature from relative humidity and air temperature*, J. Appl. Meteor. Climatol. 50, [doi:10.1175/JAMC-D-11-0143.1](https://doi.org/10.1175/JAMC-D-11-0143.1) | the closed-form wet bulb this release checks itself against, and does not use | §21.4 |
+| López-Moreno, J.I. et al. (2018), *Air and wet bulb temperature lapse rates and their impact on snowmaking in a Pyrenean ski resort*, Theor. Appl. Climatol., [doi:10.1007/s00704-018-2448-y](https://doi.org/10.1007/s00704-018-2448-y) | snowmaking hours defined as hours with wet bulb below −2 °C, and the lapse-rate problem this release inherits | §21.4 |
+| NSW *Climate change impacts on alpine snowmaking conditions* | a second use of the −2 °C threshold, and the finding that relative changes are insensitive to which threshold is picked | §21.4 |
+| TechnoAlpin wet-bulb calculator (equipment maker) | the ≈ −2.5 °C start-up figure quoted by industry | §21.4 |
 
 pvlib's clear-sky implementation (Ineichen–Perez) is listed under software in
 `METHODS.md` §20, with its own citation.

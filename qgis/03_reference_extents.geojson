@@ -10,9 +10,9 @@
   {
    "type": "Feature",
    "properties": {
-    "label": "current working window (the compute grid)",
+    "label": "working window (the compute grid)",
     "status": "current",
-    "note": "the drawn boundary's own envelope plus a 1 km margin"
+    "note": "the drawn boundary's own envelope plus a 1 km margin; never a reporting unit"
    },
    "geometry": {
     "type": "Polygon",
@@ -37,76 +37,6 @@
       [
        76.95,
        43.085
-      ]
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "label": "retired: 1st release, 69 km2 box around the plateau",
-    "status": "retired",
-    "note": "not a study area; kept for reference only"
-   },
-   "geometry": {
-    "type": "Polygon",
-    "coordinates": [
-     [
-      [
-       76.96,
-       43.105
-      ],
-      [
-       77.065,
-       43.105
-      ],
-      [
-       77.065,
-       43.174
-      ],
-      [
-       76.96,
-       43.174
-      ],
-      [
-       76.96,
-       43.105
-      ]
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "label": "retired: 2nd release, 125 km2 control-point envelope",
-    "status": "retired",
-    "note": "not a study area; kept for reference only"
-   },
-   "geometry": {
-    "type": "Polygon",
-    "coordinates": [
-     [
-      [
-       76.955,
-       43.078
-      ],
-      [
-       77.095,
-       43.078
-      ],
-      [
-       77.095,
-       43.172
-      ],
-      [
-       76.955,
-       43.172
-      ],
-      [
-       76.955,
-       43.078
       ]
      ]
     ]

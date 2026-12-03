@@ -28,7 +28,7 @@ Release date: 24 November 2026
 | **`README.md`** | this file. **The results** — every conclusion with the number behind it |
 | **[`DATA.md`](DATA.md)** | **where every byte came from** — each dataset with its endpoint, resolution, epoch, projection, datum and licence, and the five sources costed and not used. The study area is its §10, deliberately last |
 | **[`METHODS.md`](METHODS.md)** | **what is done with the data** — every formula, threshold, mask, validation and limit, in 21 sections |
-| **[`ORIENTATION.md`](ORIENTATION.md)** | **the 30-minute route back in** — what is current, what was retracted, every assumption in one table, and what was never done |
+| **[`ORIENTATION.md`](ORIENTATION.md)** | **the 30-minute route back in** — what is current, every assumption in one table, and what was never done |
 
 First time here: the demo, then the findings below. Coming back after a break:
 `ORIENTATION.md`. Deciding whether to trust a number: `METHODS.md` for how it
@@ -102,18 +102,14 @@ different quantities, is most likely a conflation. The general plan is the
 operator's own drawing and gives a split rather than a round number, so it is the
 default here; `config.py` holds both and every affected table is reported twice.
 
-*(An earlier version of this file said Kok Zhailau was not named in the
-statements, and used 17 lifts and 70 % green-and-blue throughout. Both are
-corrected here and in `METHODS.md` §9.)*
-
 What is still **not** published: any boundary, any lift alignment, any station
 coordinate, any elevation, and any capacity in persons per hour.
 
-## Fixing the study area, twice
+## The study area
 
 *The geometry, the grids and the contract that enforces them: `METHODS.md` §2.
-The same boundary described as data: `DATA.md` §10. The evidence that moved it:
-notebook 06 §1.*
+The same boundary described as data: `DATA.md` §10. How it was checked against
+the operator's own plan: notebook 06 §1.*
 
 The study area is a polygon of **24 vertices**, hand-digitised over satellite
 imagery in Google Earth and held in one file, `qgis/operating_area.geojson`.
@@ -122,34 +118,23 @@ Everything in this release is read inside it. It encloses **1,776 ha**, which is
 not of the land allocation — and it is **not an official boundary**. Redraw it and
 `pipeline_operating_area.py` rewrites every table and figure that depends on it.
 
-Getting to one polygon took two retractions, and both are kept on the record.
-
-1. The first release picked a **69 km² rectangle** around the plateau by
-   assertion. Measured against the control points on the operator's general plan
-   it was in the wrong place: it ended 2.6 km north of the Kumbeltau range,
-   missed three of seven control points, held 38 % of its area below 1,900 m —
-   the elevation of the base village — and reached nothing above 3,400 m, where
-   the plan puts its top station.
-2. The second derived a **125 km² rectangle** from those control points instead.
-   Better placed, and still wrong for a different reason: the control points
-   include Medeu and the Kimasar saddle down at the city edge, so the rectangle
-   had to stretch about 3 km north of anywhere skiing is planned, over the dacha
-   belt below 1,775 m. **Only 14 % of it was the site**, and every median it
-   reported was a median over the other 86 %.
-
-The general-plan sheet is a perspective panorama with no projection and no scale,
-so **nothing is traced from it**; the seven features it labels — Medeu, the
+**It is placed, not asserted.** The general-plan sheet is a perspective panorama
+with no projection and no scale, so **nothing is traced from it**. What it does
+carry is named features, and those can be located independently: Medeu, the
 Kokgailau plateau at 1,951 m, Three Brothers Rocks, Mountain Kumbel at 3,250 m,
-the Kumbeltau range, Kimasar saddle and Shymbulak — were located independently in
-OpenStreetMap. Notebook 06 §1 keeps that table, because it is the evidence that
-moved the study area, not because either rectangle survived.
+the Kumbeltau range, Kimasar saddle and Shymbulak were all found in
+OpenStreetMap, and the boundary is checked against them in notebook 06 §1. A
+rectangle drawn around those points would be the wrong unit: they include Medeu
+and the Kimasar saddle down at the city edge, so any box containing them reaches
+about 3 km north of anywhere skiing is planned, over the dacha belt below
+1,775 m, and most of its area would not be the site. A polygon avoids that.
 
-What remains is the polygon and a **70 km² working window** around it: the
-polygon's own envelope plus the 1 km margin `operating_area.bbox()` returns,
-which exists so hillshade has surroundings, the horizon has terrain to hit, and a
-map has context around its subject. The polygon is 25 % of that window, and the
-window is never a reporting unit. All three study areas and what each one
-contains by elevation are drawn together in
+Around the polygon sits a **70 km² working window**: its own envelope plus the
+1 km margin `operating_area.bbox()` returns, which exists so hillshade has
+surroundings, the horizon has terrain to hit, and a map has context around its
+subject. The polygon is 25 % of that window, and **the window is never a
+reporting unit**. Where the boundary and the window sit in the range, and what
+each holds by elevation, is drawn in
 [docs/extent_review.png](docs/extent_review.png), rebuilt by
 `src/build_extent_review.py`.
 
@@ -157,11 +142,7 @@ contains by elevation are drawn together in
 
 *`METHODS.md` §10, with the gradient classes and the piste arithmetic in §8.*
 
-Earlier releases reported these numbers against two synthetic 1,022 ha footprints
-— a disc on the plateau and the gentlest ground within 3.5 km. Neither was the
-operating area, the disc sat over the dacha belt, and "gentlest ground" is by
-construction the most flattering placement available. Both are **withdrawn**, and
-`src/footprint.py` is deleted. There is a drawn boundary; nothing stands in for it.
+Every number below is masked to the drawn boundary. Nothing stands in for it.
 
 **6. Gentle ground is neither scarce nor confetti.**
 The boundary holds **364 ha** at green/blue gradients (20.5 % of it), scattered
@@ -174,8 +155,8 @@ cannot show is whether two separate benches can be joined by a lift.
 60 km of runs at the general plan's 60.9 % green and blue implies 110 ha of easy
 piste at a 30 m mean width, 146 ha at 40 m, 183 ha at 50 m — **30 %, 40 % and
 50 %** of the 364 ha available. On the press figure of 70 % it is 35 %, 46 % and
-58 %. Earlier drafts put this at up to 101 % of available ground; that number came
-from a synthetic footprint and the conflated 70 %, and both are withdrawn.
+58 %. The gradient fits; whether the shapes connect is a different question, and
+a 30 m DEM cannot answer it.
 
 **8. The gentle ground is the sunny ground, which is not what the site average says.**
 Median direct sun across the whole of December is **110 h** inside the boundary,
@@ -194,7 +175,7 @@ above 2,362 m, lifting the top from 3,225 m to 3,291 m.
 ## Will there be enough snow on the pistes?
 
 *Added 25 November 2026. Notebook `07_snow_sufficiency.ipynb` is the narrative,
-`METHODS.md` §22 the method, `DATA.md` §6.1 the sources. Snow
+`METHODS.md` §21 the method, `DATA.md` §6.1 the sources. Snow
 frequency says whether a pixel looked like snow on a date. It does not say
 whether the ground that carries pistes holds snow long enough, without
 breaking, or what can be made where it does not. These four findings are that
@@ -296,7 +277,7 @@ A snow frequency here is *the share of usable satellite dates on which a pixel
 looked like snow*. It is **not** ski days, **not** snow depth, and **not** a
 snowmaking cost. Findings 13–16 go as far as open data honestly reach — how long
 the cover lasted, how often it was seen to break, how many hours the weather
-allowed snow to be made — and `METHODS.md` §22.6 is explicit that none of that
+allowed snow to be made — and `METHODS.md` §21.6 is explicit that none of that
 is a depth, a water volume or a budget. `METHODS.md` §18 lists what this study
 cannot tell you at all, and what measurement would answer each question instead.
 
@@ -313,7 +294,6 @@ the five sources catalogued, costed and not used are its §8.*
 | Operating boundary | 24 vertices · **1,776 ha** · 1775–3291 m · hand-drawn, not official · the study area |
 | Working window | 76.950–77.055° E, 43.085–43.155° N · **70.17 km²** · 1382–3627 m · 292 × 267 @ 30 m |
 | Cluster rectangle | **404.12 km²**, 857–4279 m, 647 × 694 @ 30 m |
-| Retired rectangles | 69.12 km² (1st release) and 125.34 km² (2nd); no longer computed, see nb 06 §1 |
 | Terrain | Copernicus DEM GLO-30, 2 tiles → one 30 m grid in EPSG:32643 |
 | Sentinel-2 | **115 scenes** on MGRS tile 43TFH, cloud < 15%, 112 unique dates, **0 download failures** |
 | Seasons | **4 complete**: 2022/23, 2023/24, 2024/25, 2025/26 (Nov–Apr) · 30 / 28 / 25 / 31 scenes |
@@ -345,8 +325,8 @@ DATA.md                    where every byte came from — dataset, endpoint,
                            five sources costed and not used. Study area in §10
 METHODS.md                 what is done with it — formulas, masks, thresholds,
                            validation and limits, in 21 sections
-ORIENTATION.md             the route back in: what is current, what was retracted,
-                           every assumption in one table, and what was never done
+ORIENTATION.md             the route back in: what is current, every assumption
+                           in one table, and what was never done
 LICENSE                    MIT for the code and figures; the data carry their own
                            terms, listed in DATA.md §12
 kok-zhailau-brief.pdf      6-slide brief

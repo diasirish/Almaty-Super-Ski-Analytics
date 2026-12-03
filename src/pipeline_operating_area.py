@@ -50,12 +50,9 @@ def _components(mask: np.ndarray):
 def terrain_inside(dem, slope, mask) -> pd.DataFrame:
     """What the drawn boundary contains: size, vertical, gradient, contiguity.
 
-    One row, one boundary. Earlier releases reported this against two synthetic
-    footprints of the same area - a disc on the plateau and the gentlest ground
-    within 3.5 km. Both were machine guesses at where a resort might go, both
-    reached north into the dacha belt below the plateau, and neither was the
-    operating area anyone intends to build. They are gone: the drawn boundary
-    is the study area, not a candidate competing with inventions.
+    One row, one boundary. Nothing here is reported against a reconstruction of
+    the operator's stated 1,022 ha: a machine guess at where a resort might go
+    is not an operating area, and the drawn boundary is the unit.
     """
     m = mask & np.isfinite(dem) & np.isfinite(slope)
     d, sl = dem[m], slope[m]

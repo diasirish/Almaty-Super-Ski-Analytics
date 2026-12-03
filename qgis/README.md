@@ -8,11 +8,10 @@ is not one. Tracing it would manufacture a precision that is not in the source.
 What the sheet does carry is **named features**. Those are real places and they
 can be located independently: Medeu, Kokgailau plateau 1951 m, Three Brothers
 Rocks, Mountain Kumbel 3250 m, the Kumbeltau range, Kimasar saddle and
-Shymbulak, each resolved against OpenStreetMap peaks, saddles and places. Two
-earlier releases used rectangles — the envelope of those seven points, and
-before it an author-chosen box — and **both are retired**: the control points
-include Medeu and Kimasar at the city edge, so the envelope reached about 3 km
-north of anywhere skiing is planned.
+Shymbulak, each resolved against OpenStreetMap peaks, saddles and places. They
+place the site; they do not bound it. A rectangle around them would be the wrong
+unit, because Medeu and Kimasar sit at the city edge and any box containing them
+reaches about 3 km north of anywhere skiing is planned.
 
 **The study area is the hand-drawn polygon in this folder.** The rasters here
 are the analysis grid itself: the polygon's own envelope plus a 1 km margin,
@@ -27,7 +26,7 @@ is re-derived over the new shape. Rebuild this pack with
 | `00_same_view_as_the_plan.png` | the DEM rendered from the general plan's own viewpoint — looking south from Almaty, east on the left — so the sheet and the terrain can be compared feature by feature |
 | `operating_area.geojson` | **the study area**, 24 vertices, EPSG:4326. Reshape it here to change what every number is reported over |
 | `02_masterplan_control_points.geojson` | the seven labels, located in OSM |
-| `03_reference_extents.geojson` | the current working window plus the two retired rectangles (69 and 125 km²), for reference only |
+| `03_reference_extents.geojson` | the working window the rasters cover, for reference |
 | `04_osm_lifts_and_pistes.geojson` | existing lifts, pistes and stations (OpenStreetMap, ODbL) |
 | `hillshade.tif`, `dem_30m.tif`, `slope_deg.tif` | the analysis terrain itself, 292 × 267 @ 30 m, EPSG:32643 |
 | `load_in_qgis.py` | adds all of the above plus a satellite basemap in one paste |

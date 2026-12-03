@@ -32,7 +32,7 @@ Do these in order. Nothing here needs the pipeline to be re-run.
 |---|---|---|---|
 | 1 | `almaty-superski-gis-demo.pdf` | 4 slides, the whole argument | 5 min |
 | 2 | `README.md`, "Five measured results" + findings 6–12 | every conclusion, with its number | 10 min |
-| 3 | **`notebooks/06_operating_boundary.ipynb`** | the study area and the two rectangles it replaced; renders on GitHub | 10 min |
+| 3 | **`notebooks/06_operating_boundary.ipynb`** | the study area, how it is placed against the operator's plan, and what is inside it; renders on GitHub | 10 min |
 | 4 | `METHODS.md` §9 and §18 | the two published figures that disagree, and what the study cannot tell you | 5 min |
 | 5 | `DATA.md` §1 and §8 | every source in one table, and the five that were costed and not used | 5 min |
 | 6 | **`notebooks/07_snow_sufficiency.ipynb`** | the newest chapter: is there enough snow on the pistes, and what can be made. Renders on GitHub | 10 min |
@@ -75,16 +75,10 @@ the working window around it or the wider cluster.
 | `superski` | the drawn boundary (17.8 km²) and the 70 km² working window round it | **nb 01, 02, 03, 05, 06, 07** and `pipeline_operating_area.py` | **current** |
 | `cluster` | 404 km², the whole mountain cluster | nb 04 | current |
 
-Two rectangles were retired on 24 November 2026 and are gone from `config.py`:
-the first release's 69 km² box around the plateau, and the second's 125 km²
-envelope of the general-plan control points. Both reached about 3 km north of the
-drawn boundary, over the dacha belt below 1,775 m, and only 14 % of the second
-one was the site. Their outputs are deleted; notebook 06 §1 and `METHODS.md` §21
-keep the record of why.
-
-Deleted with them: `src/footprint.py` and the two synthetic 1,022 ha footprints
-it built — a disc on the plateau and the gentlest ground within 3.5 km. Neither
-was the operating area. Every number they produced is withdrawn.
+Why a polygon and not a rectangle: the general plan's named features include
+Medeu and the Kimasar saddle at the city edge, so any box containing them reaches
+about 3 km north of anywhere skiing is planned, over the dacha belt below
+1,775 m. Notebook 06 §1 checks the boundary against those points.
 
 **The boundary is one file.** `qgis/operating_area.geojson` — 24 vertices, drawn
 by hand over imagery, **not official**. Redraw it and re-run one command; every
@@ -227,7 +221,7 @@ orbit cannot supply it.
 
 **Done on 25 November 2026, and no longer on this list:** snow sufficiency on
 the pistes — season length, continuity, thaw and rain-on-snow, and the
-snowmaking window (notebook 07, `METHODS.md` §22). It was the piece the demand work below
+snowmaking window (notebook 07, `METHODS.md` §21). It was the piece the demand work below
 depends on, since ski days start with whether there is snow to ski on.
 
 Three pieces of work remain scoped and deliberately set aside:

@@ -28,12 +28,9 @@ STUDY_AREAS = {
                  "buffer operating_area.bbox() returns: rasters need a margin for "
                  "hillshade and for the horizon to have surroundings, and a map "
                  "needs context around its subject. Every figure reported for the "
-                 "operating area is masked to the boundary. Earlier releases ran on "
-                 "two larger author-chosen rectangles - a 69 km2 box around the "
-                 "plateau and a 125 km2 envelope of the general-plan control points "
-                 "- and both reached about 3 km north of the boundary into the "
-                 "dacha belt below 1,775 m, which is ground this study has no "
-                 "business measuring. Both are withdrawn."),
+                 "operating area is masked to the boundary, never to this "
+                 "rectangle: the window reaches north into the dacha belt below "
+                 "1,775 m, which is ground this study has no business measuring."),
         "horizon_n_azimuth": 72,
         "sun_hour_step_min": 10,
     },

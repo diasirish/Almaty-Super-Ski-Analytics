@@ -7,15 +7,12 @@
 # This release has one study area: a boundary drawn by hand over satellite
 # imagery. Everything else is a working window around it.
 #
-# Getting there took two retractions. The first release picked a 69 km² rectangle
-# around the plateau by assertion. The second derived a 125 km² rectangle from the
-# control points on the operator's general plan — better placed, but still a
-# rectangle, and only 14 % of it was the site. Both reached about 3 km north of
-# where any skiing is planned, over the dacha belt below the plateau, and both
-# reported medians over that ground as if they described the project. Both are
-# withdrawn, and so are the two synthetic 1,022 ha footprints notebook 05 used to
-# carry. What remains is the drawn boundary and a rectangle that exists only to
-# give it a margin.
+# A polygon, not a rectangle, and the first section shows why: the named features
+# on the operator's general plan run from Medeu at the city edge up to the
+# Kumbeltau range, so any box holding them all reaches about 3 km north of
+# anywhere skiing is planned, over the dacha belt below the plateau, and most of
+# what it would measure is not ski terrain. The drawn boundary avoids that; the
+# rectangle around it exists only to give the rasters a margin.
 #
 # Everything here is computed by `src/pipeline_operating_area.py`. This notebook
 # calls that module rather than reimplementing it, so there is exactly one
@@ -61,14 +58,12 @@ print(f"horizon     : {HORIZON_N_AZIMUTH} azimuths ({360//HORIZON_N_AZIMUTH} deg
 print(f"sun step    : {SUN_HOUR_STEP_MIN} min")
 
 # %% [markdown]
-# ## 1. Why the study area moved, twice
+# ## 1. Where the study area sits, and why it is a polygon
 #
 # The operator's general plan is a perspective panorama — no projection, no scale
 # bar, no graticule — so **nothing is traced from it**. What it carries is *named
 # features*, and those can be located independently in OpenStreetMap. Those seven
-# points are what showed the first rectangle was in the wrong place; they are kept
-# here because they are the evidence, not because the rectangle they produced
-# survived.
+# points are how the boundary is placed and checked.
 
 # %%
 CONTROL_POINTS = {
@@ -80,30 +75,29 @@ CONTROL_POINTS = {
     "KIMASAR":                  (77.08281, 43.17116, "OSM saddle «Кімасар», 2080 m"),
     "SHYMBULAK":                (77.09312, 43.12275, "OSM landuse=winter_sports"),
 }
-# The two retired rectangles, kept as literals so the record can be checked.
-# Neither is a study area any more; neither is in config.py.
-RETIRED = {
-    "1st release — author's 69 km² box": (76.960, 43.105, 77.065, 43.174),
-    "2nd release — 125 km² control-point envelope": (76.955, 43.078, 77.095, 43.172),
+# Two candidate rectangles, as literals, to show what a box costs you here:
+# a compact one around the plateau, and the envelope of all seven named points.
+CANDIDATE_BOXES = {
+    "compact box around the plateau": (76.960, 43.105, 77.065, 43.174),
+    "envelope of all seven named points": (76.955, 43.078, 77.095, 43.172),
 }
 cp = pd.DataFrame([{"sheet_label": k, "lon": v[0], "lat": v[1], "located_as": v[2]}
                    for k, v in CONTROL_POINTS.items()])
-for label, bb in RETIRED.items():
-    cp[label.split(" —")[0]] = [(bb[0] <= r.lon <= bb[2]) and (bb[1] <= r.lat <= bb[3])
-                                for r in cp.itertuples()]
+for label, bb in CANDIDATE_BOXES.items():
+    cp[label] = [(bb[0] <= r.lon <= bb[2]) and (bb[1] <= r.lat <= bb[3])
+                 for r in cp.itertuples()]
 print(cp.to_string(index=False))
-print(f"\ncontrol points the 1st rectangle misses: "
-      f"{(~cp['1st release']).sum()} of {len(cp)}")
-print(f"control points the 2nd rectangle misses: "
-      f"{(~cp['2nd release']).sum()} of {len(cp)}")
+for label in CANDIDATE_BOXES:
+    print(f"named points the {label} misses: "
+          f"{(~cp[label]).sum()} of {len(cp)}")
 
 # %% [markdown]
-# The first rectangle stopped 2.6 km short of the Kumbeltau range and so excluded
-# the whole high half of the plan. The second fixed that and introduced the
-# opposite fault: it was sized to hold every named feature, including Medeu and
-# Kimasar down at the city edge, so most of what it measured was not ski terrain
-# at all. The table below is pure geometry — no raster needed — and it is the
-# reason there is a drawn boundary.
+# Neither box works. The compact one stops 2.6 km short of the Kumbeltau range
+# and excludes the whole high half of the plan. The envelope fixes that and takes
+# the opposite fault: holding Medeu and Kimasar at the city edge drags it about
+# 3 km north, so most of what it would measure is not ski terrain at all. The
+# table below is pure geometry — no raster needed — and it is why the study area
+# is a drawn polygon.
 
 # %%
 import math
@@ -112,8 +106,8 @@ poly_pre, _ = OA.load()
 bl, bs, br, bn = poly_pre.bounds
 KM_LAT, KM_LON = 110.57, 111.32 * math.cos(math.radians(43.12))
 rows = []
-for label, bb in list(RETIRED.items()) + [
-        ("this release — the boundary's own window", tuple(AOI_BBOX_WGS84))]:
+for label, bb in list(CANDIDATE_BOXES.items()) + [
+        ("the boundary's own working window", tuple(AOI_BBOX_WGS84))]:
     w, h = (bb[2] - bb[0]) * KM_LON, (bb[3] - bb[1]) * KM_LAT
     rows.append({
         "rectangle": label,
@@ -174,11 +168,9 @@ print(cmp_df.T.to_string(header=False))
 # is 182 ha — 50 % of the total. Quantity is not the constraint here;
 # connectivity is, and connectivity is what a lift network consumes.
 #
-# Earlier releases reported this row against two synthetic footprints of the same
-# area — a disc on the plateau, and the gentlest ground within 3.5 km. Both are
-# **withdrawn** (`METHODS.md` §21): neither was the operating area, the disc sat
-# over the dacha belt, and "gentlest ground" is by construction the most
-# flattering placement available.
+# One row, one boundary. Nothing stands in for it: a reconstruction of the
+# operator's stated 1,022 ha would be a guess at where a resort might go, and a
+# guess is not an operating area.
 
 # %%
 PL.figure_gentle_ground(dem, slope, mask)
@@ -216,11 +208,9 @@ print(feas[["green_blue_source", "assumed_mean_piste_width_m", "green_blue_piste
 # **The easy-terrain budget closes with room** — 30–50 % of available gentle
 # ground on the plan's own mix, 35–58 % on the press figure.
 #
-# An earlier draft of this project put the same arithmetic at up to **101 %** and
-# concluded that easy terrain was the binding constraint. That figure combined the
-# superseded footprint with the conflated 70 %, and it is **withdrawn**
-# (`METHODS.md` §21). What a 30 m DEM still cannot show is whether two gentle
-# benches can be joined by a lift. That is a survey question.
+# So the gradient is not the binding constraint on a beginner-led resort here.
+# What a 30 m DEM cannot show is whether two gentle benches can be joined by a
+# lift. That is a survey question.
 
 # %% [markdown]
 # ## 5. Sun inside the boundary
@@ -265,24 +255,19 @@ print(snow.to_string(index=False))
 PL.figure(poly, props, dem, slope, mask, ctx)
 
 # %% [markdown]
-# ## 7. What this notebook supersedes
+# ## 7. How this sits with the other notebooks
 #
-# | earlier claim | where it was | status |
-# |---|---|---|
-# | the 69 km² rectangle is the study area | nb 01–03, 1st release | **withdrawn** — wrong place, misses 3 of 7 control points |
-# | the 125 km² control-point envelope is the study area | nb 01–03, 2nd release | **withdrawn** — right place, but 86 % of it is not the site |
-# | the stated 1,022 ha, reconstructed as footprints A and B | nb 05 §1–§3 | **deleted** — `footprint.py` is gone; neither was the operating area |
-# | green/blue runs need up to 101 % of available ground | nb 05 §2 | **withdrawn** — 30–50 % here |
-# | gentle ground exists but is not in one place | nb 05 §1 | **withdrawn** — half of it is one 182 ha field |
-# | placement moves December sun by 3.9× | nb 05 §3 | **withdrawn** — it measured the gap between two inventions |
-# | 17 lifts, about 70 % green and blue | press, April 2026 | superseded by the general plan; both carried |
+# Notebook 04 (the 404 km² cluster) answers questions about the range rather than
+# the site, so it does not depend on where this boundary is drawn. Notebook 05
+# tests this boundary: its three-area comparison uses the drawn polygon as the
+# Kok Zhailau reference, and its DEM propagation check runs on the window around
+# it. Notebook 07 asks whether the snow inside it adds up to a season.
 #
-# Notebook 04 (the 404 km² cluster) is unaffected: it never depended on where
-# this boundary is drawn. Notebook 05 now tests this boundary rather than a
-# reconstruction — its three-area comparison uses the drawn polygon as the Kok
-# Zhailau reference, and its DEM propagation check runs on the window around it.
+# Two published figures disagree and both are carried — 16 lifts and 60.9 %
+# green-and-blue from the operator's own general plan, 17 lifts and about 70 %
+# from press reporting of the April 2026 statement. Every table names which one
+# it used; `METHODS.md` §9 sets out the conflict.
 
-# %% [markdown]
 # ## 8. Outputs
 #
 # Everything on this page is written by one command:

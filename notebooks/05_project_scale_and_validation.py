@@ -88,24 +88,8 @@ print(f"\n{AREA_NOTE}")
 # **Every figure reported below is masked to the boundary**, or, in section 3,
 # to a corridor rule applied identically to three places.
 #
-# ### What the two previous releases did instead, and why it is withdrawn
-#
-# This notebook used to reconstruct the stated 1,022 ha two ways inside a
-# 42 km² window centred on the plateau — a disc that used no terrain
-# information, and the gentlest ground within 3 km — and report every number
-# against both. Both are withdrawn, and `footprint.py` is deleted:
-#
-# * Neither was the operating area. They were machine guesses at where a resort
-#   might be put, and the text then carried their numbers as if they described
-#   the project.
-# * The disc reached about 3 km north of the drawn boundary, over the dacha belt
-#   below the plateau — ground that is not part of any ski development and that
-#   this study has no business measuring.
-# * "Gentlest ground within 3 km" optimises one variable and is therefore the
-#   most flattering placement available. Reporting against it made the gradient
-#   arithmetic look settled when it was not.
-#
-# There is a drawn boundary now, so nothing synthetic stands in for it.
+# Nothing synthetic stands in for the boundary: a reconstruction of the
+# operator's stated 1,022 ha would be a guess at where a resort might go.
 
 # %%
 import operating_area as OA

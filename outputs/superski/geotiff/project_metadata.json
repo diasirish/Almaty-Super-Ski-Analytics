@@ -1,5 +1,5 @@
 {
- "run_date": "2026-11-24",
+ "run_date": "2026-12-03",
  "area": "Almaty SuperSki - the drawn operating boundary and its working window",
  "bbox": [
   76.95,
@@ -8,7 +8,7 @@
   43.155
  ],
  "window_km2": 70.17,
- "derivation": "The study area is the boundary in qgis/operating_area.geojson, hand-digitised over satellite imagery. This rectangle is nothing more than that boundary's own envelope plus the 1 km working buffer operating_area.bbox() returns: rasters need a margin for hillshade and for the horizon to have surroundings, and a map needs context around its subject. Every figure reported for the operating area is masked to the boundary. Earlier releases ran on two larger author-chosen rectangles - a 69 km2 box around the plateau and a 125 km2 envelope of the general-plan control points - and both reached about 3 km north of the boundary into the dacha belt below 1,775 m, which is ground this study has no business measuring. Both are withdrawn.",
+ "derivation": "The study area is the boundary in qgis/operating_area.geojson, hand-digitised over satellite imagery. This rectangle is nothing more than that boundary's own envelope plus the 1 km working buffer operating_area.bbox() returns: rasters need a margin for hillshade and for the horizon to have surroundings, and a map needs context around its subject. Every figure reported for the operating area is masked to the boundary, never to this rectangle: the window reaches north into the dacha belt below 1,775 m, which is ground this study has no business measuring.",
  "operating_boundary": {
   "stated_territory_ha": 1022.0,
   "drawn_area_ha": 1775.5,
