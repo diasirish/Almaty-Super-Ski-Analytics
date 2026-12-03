@@ -119,6 +119,8 @@ every table names which one it used. `METHODS.md` §9.
 
 ```
 README.md          the results, written for a reader who will not run anything
+PART2.md           the next stage: corridors, snow per corridor, snowmaking
+                   economics. Scope and limits, no results yet
 DATA.md            provenance: every dataset, endpoint, resolution, epoch,
                    projection, datum and licence, plus the five sources that
                    were costed and not used. The study area is its §10
@@ -224,7 +226,11 @@ the pistes — season length, continuity, thaw and rain-on-snow, and the
 snowmaking window (notebook 07, `METHODS.md` §21). It was the piece the demand work below
 depends on, since ski days start with whether there is snow to ski on.
 
-Three pieces of work remain scoped and deliberately set aside:
+**Next stage, scoped in [`PART2.md`](PART2.md):** piste corridors by difficulty
+class, snow sufficiency per corridor, and the economics of covering the ones
+nature does not. Not built yet.
+
+Three further pieces remain scoped and deliberately set aside:
 
 1. **Demand forecast and audience structure** — beginners against advanced.
    The gradient half exists (nb 06 §4); the demand half does not.

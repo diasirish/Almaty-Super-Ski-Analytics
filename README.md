@@ -28,6 +28,7 @@ Release date: 24 November 2026
 | **`README.md`** | this file. **The results** — every conclusion with the number behind it |
 | **[`DATA.md`](DATA.md)** | **where every byte came from** — each dataset with its endpoint, resolution, epoch, projection, datum and licence, and the five sources costed and not used. The study area is its §10, deliberately last |
 | **[`METHODS.md`](METHODS.md)** | **what is done with the data** — every formula, threshold, mask, validation and limit, in 21 sections |
+| **[`PART2.md`](PART2.md)** | **what is planned next** — piste corridors, snow sufficiency per corridor, and the economics of covering them. Scope and limits, not results |
 | **[`ORIENTATION.md`](ORIENTATION.md)** | **the 30-minute route back in** — what is current, every assumption in one table, and what was never done |
 
 First time here: the demo, then the findings below. Coming back after a break:
@@ -325,6 +326,8 @@ DATA.md                    where every byte came from — dataset, endpoint,
                            five sources costed and not used. Study area in §10
 METHODS.md                 what is done with it — formulas, masks, thresholds,
                            validation and limits, in 21 sections
+PART2.md                   the next stage: piste corridors, snow per corridor,
+                           snowmaking economics. Scope and limits, not results
 ORIENTATION.md             the route back in: what is current, every assumption
                            in one table, and what was never done
 LICENSE                    MIT for the code and figures; the data carry their own
@@ -433,6 +436,11 @@ irradiance, and hand back GeoTIFFs plus a discrepancy log naming every
 disagreement and its likely cause. Notebook 03 §6 sets out the schedule. Beyond
 that: a drone DEM over the corridors that matter, local wind modelling for snow
 transport, and skier-flow modelling once designed geometry exists.
+
+The next stage is scoped in **[PART2.md](PART2.md)**: where runs of each
+difficulty class can be routed, how long the snow lasts on each of those
+corridors, and what it would cost in water and hours to cover the ones nature
+does not. It is a plan, not results.
 
 ---
 
