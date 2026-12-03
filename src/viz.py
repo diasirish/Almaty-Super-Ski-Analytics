@@ -102,11 +102,16 @@ def save(fig, name: str, subtitle: str | None = None) -> Path:
     return p
 
 
-PRIORITY_CMAP = ListedColormap(["#eeeeee", "#1f6fb4", "#d1441f", "#f2e9d8", "#9a9a9a"])
-PRIORITY_LABELS = {0.4: "outside 15\u201335\u00b0", 1.2: "low sun /\nfrequent snow",
-                   2.0: "high sun /\ninfrequent snow", 2.8: "other skiable",
-                   3.6: "no coverage"}
-PRIORITY_NORM = BoundaryNorm([0, 0.9, 1.9, 2.9, 3.9, 4.9], 5)
+# Five classes, five colours. The boundaries straddle the integer class values
+# and the ticks sit on them, so a label can never drift into a neighbouring
+# band. "no coverage" is given a colour nothing else is near: it is the one
+# class that means "we could not tell", and it must not be mistaken for ground
+# that was measured and found ordinary.
+PRIORITY_CMAP = ListedColormap(["#f2f2f2", "#1f6fb4", "#d1441f", "#e8dcc0", "#5a5a5a"])
+PRIORITY_LABELS = {0: "outside 15\u201335\u00b0", 1: "low sun /\nfrequent snow",
+                   2: "high sun /\ninfrequent snow", 3: "other skiable",
+                   4: "no coverage"}
+PRIORITY_NORM = BoundaryNorm([-0.5, 0.5, 1.5, 2.5, 3.5, 4.5], 5)
 
 
 def render_3d_relief(dem, grid, step: int = 2, elev: float = 36, azim: float = -122,
