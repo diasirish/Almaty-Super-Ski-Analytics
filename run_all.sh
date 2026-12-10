@@ -1,60 +1,53 @@
 #!/usr/bin/env bash
-# End-to-end reproduction. Safe to re-run: every heavy step is cached.
-#
-# Two areas are produced:
-#   cluster   the 404 km2 SuperSki cluster            -> outputs/cluster/
-#   superski  the drawn operating boundary and the
-#             70 km2 working window around it         -> outputs/superski/
-# Run order matters: superski reuses the cluster's Sentinel-2 scene cache by
-# slicing it, so the cluster must be built first.
+# End-to-end reproduction of the Kok Zhailau (Almaty SuperSki) EO, Piste & Snowmaking study.
+# Pass `--fast` to skip cached terrain/sun/S2 steps and rebuild only boundary, pistes,
+# snowmakers, notebooks, and the 5-slide executive PDF (~25 seconds).
 set -euo pipefail
 cd "$(dirname "$0")"
 
 if [[ -d .venv ]]; then source .venv/bin/activate; fi
-python -c "import rasterio, pvlib, pystac_client, planetary_computer" || {
-  echo "Missing dependencies. Run: pip install -r requirements.txt" >&2; exit 1; }
+export KZ_AREA=superski
 
-echo "== 1/8  terrain, horizon and insolation =="
-(cd src && KZ_AREA=cluster  python pipeline_terrain.py)
-(cd src && KZ_AREA=superski python pipeline_terrain.py)
+FAST=0
+if [[ "${1:-}" == "--fast" ]]; then FAST=1; fi
 
-echo "== 2/8  sunshine hours =="
-(cd src && KZ_AREA=cluster  python pipeline_sun.py 2027)
-(cd src && KZ_AREA=superski python pipeline_sun.py 2027)
+if [[ "$FAST" -eq 0 ]]; then
+  echo "== 1/6  Terrain, 72-azimuth horizon, clear-sky insolation & sun-hours =="
+  (cd src && python pipeline_terrain.py)
+  (cd src && python pipeline_sun.py 2027)
+  if [[ -d "../kok-zhailau-scene-cache/658320_4770420_1040x970_20m" ]]; then
+    python src/slice_window_cache.py
+  fi
+  (cd src && python build_qgis_pack.py)
+fi
 
-echo "== 3/8  Sentinel-2 cache for the window, sliced from the cluster =="
-KZ_AREA=superski python src/slice_window_cache.py
+echo "== 2/6  Operating area, EO validation & regional resort benchmark =="
+python src/pipeline_operating_area.py
+python src/pipeline_eo_benchmark.py
+python src/pipeline_snow_sufficiency.py
 
-echo "== 4/8  the drawn operating boundary and the QGIS pack =="
-(cd src && KZ_AREA=superski python build_qgis_pack.py)
-(cd src && KZ_AREA=superski python pipeline_operating_area.py)
+echo "== 3/6  Terrain-routed 61.7 km potential ski piste network =="
+python src/pipeline_pistes.py
 
-echo "== 5/8  snow sufficiency on the pistes =="
-KZ_AREA=superski python src/pipeline_snow_sufficiency.py
+echo "== 4/6  Snowmaker fleet sizing (1,145 positions) & CAPEX/OPEX economics =="
+python src/pipeline_snowmaking.py
 
-echo "== 6/8  notebooks =="
-for nb in 01_dem_terrain_and_insolation \
-          02_sentinel2_snow_persistence \
-          03_resort_planning_insights \
-          04_cluster_radiation_and_timing \
-          05_project_scale_and_validation \
-          06_operating_boundary \
-          07_snow_sufficiency; do
-  echo "   executing $nb"
+echo "== 5/6  Executing the 3 focused Jupyter notebooks =="
+for nb in 01_eo_snow_and_exposure \
+          02_regional_terrain_and_pistes \
+          03_snowmaking_fleet_and_economics; do
+  echo "   -> notebooks/${nb}.ipynb"
   jupyter nbconvert --to notebook --execute --inplace \
-    --ExecutePreprocessor.timeout=5400 "notebooks/$nb.ipynb"
+    --ExecutePreprocessor.timeout=1800 "notebooks/${nb}.ipynb"
 done
 
-echo "== 7/8  PDFs and the extent review =="
-KZ_AREA=cluster python src/build_extent_review.py
-python src/build_brief.py
-python src/build_demo.py
+echo "== 6/6  Building unified 5-slide executive pitch PDF =="
+python src/build_pitch_deck.py
 
-echo "== 8/8  done =="
-echo "GeoTIFFs (cluster)     : $(ls outputs/cluster/geotiff/*.tif | wc -l | tr -d ' ')"
-echo "GeoTIFFs (superski)    : $(ls outputs/superski/geotiff/*.tif | wc -l | tr -d ' ')"
-echo "operating-area tables  : $(ls outputs/superski/tables/operating_area_*.csv | wc -l | tr -d ' ')"
-echo "figures                : $(ls outputs/cluster/png/*.png outputs/superski/png/*.png | wc -l | tr -d ' ')"
-echo "tables                 : $(ls outputs/cluster/tables/*.csv outputs/superski/tables/*.csv | wc -l | tr -d ' ')"
-echo "brief                  : kok-zhailau-brief.pdf"
-echo "demo                   : almaty-superski-gis-demo.pdf"
+echo ""
+echo "Done."
+echo "  Pitch PDF : almaty-superski-eo-snowmaking-brief.pdf"
+echo "  QGIS pack : qgis/ (operating_area, 05_potential_pistes, 06_snowmaker_placements)"
+echo "  Figures   : $(ls outputs/superski/png/*.png | wc -l | tr -d ' ') PNGs in outputs/superski/png/"
+echo "  Tables    : $(ls outputs/superski/tables/*.csv | wc -l | tr -d ' ') CSVs in outputs/superski/tables/"
+echo "  GeoTIFFs  : $(ls outputs/superski/geotiff/*.tif | wc -l | tr -d ' ') rasters in outputs/superski/geotiff/"

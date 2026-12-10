@@ -18,6 +18,9 @@ OUTREACH.md
 # Interview prep: personal, same reason.
 INTERVIEW_PREP.md
 
+# Local press reference image (third-party render, kept out of the MIT release).
+docs/general_plan_sheet3_reference.jpg
+
 # Python
 __pycache__/
 *.py[cod]

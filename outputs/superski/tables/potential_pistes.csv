@@ -1,0 +1,19 @@
+piste_id,name,sector,difficulty,length_km,length_2d_km,width_m,area_ha,top_elev_m,bottom_elev_m,mean_elev_m,vertical_drop_m,mean_grade_pct,p90_grade_pct,mean_terrain_slope_deg,dec_direct_sun_h,march_snow_freq,natural_snow_span_days
+G1,Plateau Promenade,Kok Zhailau Plateau,green,2.01,1.98,35.0,7.03,2254.0,2040.0,2158.0,215.0,10.8,14.0,9.1,201.0,1.0,147.0
+G2,Lower Valley Family Run,Kok Zhailau Plateau,green,2.79,2.73,35.0,9.77,2110.0,1775.0,1938.0,335.0,12.3,14.7,11.3,143.0,0.833,126.5
+G3,Village Meadow Glide,Kok Zhailau Plateau,green,1.5,1.47,35.0,5.26,2302.0,2109.0,2210.0,193.0,13.2,14.4,8.9,193.2,1.0,151.5
+B1,Kok Zhailau Grand Cruiser,Kok Zhailau Plateau,blue,5.37,5.2,40.0,21.48,2475.0,1775.0,2104.0,700.0,13.5,18.8,13.2,143.4,1.0,146.0
+B2,North Crest Blue,Kok Zhailau Plateau,blue,4.18,4.09,40.0,16.72,2252.0,1775.0,2014.0,478.0,11.7,14.0,9.5,180.6,1.0,139.5
+B3,Bench Panorama,Kok Zhailau Plateau,blue,3.91,3.8,40.0,15.64,2464.0,1916.0,2182.0,548.0,14.4,20.4,11.8,179.8,0.969,149.5
+B4,Three Brothers Ridge Way,Three Brothers,blue,4.28,3.95,40.0,17.11,2881.0,2157.0,2475.0,724.0,18.3,30.8,20.8,150.5,1.0,151.5
+B5,Mid-Mountain Valley Cruiser,Three Brothers,blue,4.19,3.97,40.0,16.75,2715.0,2040.0,2354.0,675.0,17.0,24.9,16.2,124.2,1.0,173.5
+B6,Kumbel Summit Traverse,Kumbel Alpine,blue,4.78,4.52,40.0,19.13,3291.0,2420.0,2866.0,871.0,19.3,27.9,18.0,130.3,1.0,171.5
+B7,High Bowl Glacier Blue,Kumbel Alpine,blue,4.24,3.97,40.0,16.97,3221.0,2362.0,2793.0,859.0,21.6,26.5,19.2,147.5,1.0,171.5
+R1,Three Brothers Direct,Three Brothers,red,2.79,2.45,35.0,9.78,2881.0,2139.0,2516.0,741.0,30.3,42.2,25.7,3.5,1.0,91.5
+R2,Kumbel-Kimasar Link Red,Three Brothers,red,4.47,3.94,35.0,15.64,3206.0,1992.0,2644.0,1214.0,30.8,43.8,25.8,1.3,1.0,161.0
+R3,North Ridge Sport,Kok Zhailau Plateau,red,2.63,2.41,35.0,9.22,2475.0,1940.0,2233.0,536.0,22.2,38.6,20.1,193.8,0.875,139.0
+R4,West Flank Express,Kok Zhailau Plateau,red,2.09,1.92,35.0,7.31,2228.0,1775.0,2030.0,453.0,23.6,39.5,20.6,202.3,0.396,81.0
+R5,Kumbel West Bowl Red,Kumbel Alpine,red,3.32,3.0,35.0,11.63,3225.0,2362.0,2773.0,863.0,28.8,37.3,22.3,79.8,1.0,171.0
+K1,Kumbel Couloir,Kumbel Alpine,black,2.56,2.22,30.0,7.67,3206.0,2420.0,2789.0,787.0,35.5,45.7,22.7,200.3,1.0,167.5
+K2,Three Brothers North Wall,Three Brothers,black,3.43,3.04,30.0,10.28,2881.0,1940.0,2406.0,941.0,31.0,53.7,23.6,145.8,0.969,130.0
+K3,Kumbel Cirque Plunge,Kumbel Alpine,black,3.15,2.75,30.0,9.44,3288.0,2362.0,2818.0,925.0,33.7,46.2,24.1,71.3,1.0,174.5

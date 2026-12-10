@@ -43,7 +43,7 @@ STUDY_AREAS = {
                  "boundary has been published; this rectangle is derived, not given."),
     },
 }
-AREA = os.environ.get("KZ_AREA", "cluster")
+AREA = os.environ.get("KZ_AREA", "superski")
 if AREA not in STUDY_AREAS:
     raise SystemExit(f"KZ_AREA={AREA!r} unknown; choose from {list(STUDY_AREAS)}")
 AREA_LABEL = STUDY_AREAS[AREA]["label"]

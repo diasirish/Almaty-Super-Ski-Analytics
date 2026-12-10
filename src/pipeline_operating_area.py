@@ -239,7 +239,7 @@ def figure(poly, props, dem, slope, mask, snow_ctx) -> Path:
     outline(axes[2])
 
     fig.tight_layout()
-    return viz.save(fig, "06_operating_area.png", subtitle=(
+    return viz.save(fig, "01_operating_area_overview.png", subtitle=(
         oa.provenance(props) + "  Sentinel-2 L2A, NDSI>0.40 and B08>0.11, at least "
         f"{MIN_VALID_OBS} valid observations per pixel. Gradient classes: "
         "BC All Season Resort Guidelines, Ch. II."))
@@ -375,7 +375,6 @@ def run(verbose: bool = True) -> dict:
 
     published_parameters().to_csv(OUT_TAB / "published_project_parameters.csv", index=False)
     png = figure(poly, props, dem, slope, mask, ctx)
-    png2 = figure_gentle_ground(dem, slope, mask)
 
     if verbose:
         print(f"boundary       {shape['raster_area_ha']:,.0f} ha, {shape['n_vertices']} vertices, "
@@ -385,7 +384,7 @@ def run(verbose: bool = True) -> dict:
         print("\n" + cmp_df.to_string(index=False))
         print("\n" + sun_df.to_string(index=False))
         print("\n" + snow_df.to_string(index=False))
-        print(f"\nfigures -> {png}\n            {png2}")
+        print(f"\nfigure -> {png}")
         print(f"tables -> {OUT_TAB}")
     return {"summary": shape, "terrain": cmp_df, "sun": sun_df, "snow": snow_df, "png": png}
 

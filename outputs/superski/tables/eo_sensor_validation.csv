@@ -1,0 +1,4 @@
+check_type,comparison,n_samples,elevation_r,median_elev_diff_m,slope_r,dec_insol_p95_rel_diff_pct,top10_rank_overlap_pct,spearman_rho,pixel_agreement_pct
+Multi-DEM derivative chain,Copernicus GLO-30 vs NASADEM,49883,0.99992,0.39,0.827,58.7,83.6,0.977,
+Multi-DEM derivative chain,Copernicus GLO-30 vs ALOS AW3D30,49883,0.99995,2.09,0.893,37.5,94.0,0.988,
+Cross-sensor snow mask,Sentinel-2 L2A vs Landsat 8/9 (25 matched dates),8382221,,,,,,0.969,86.2

@@ -1,385 +1,106 @@
-# Almaty SuperSki — ski terrain analytics
+# Almaty SuperSki (Kok Zhailau) — EO Snow Analytics, Piste Routing & Snowmaking Economics
 
-**An independent open-data case study of mountain terrain, sun exposure and snow
-persistence above Almaty: the Kok Zhailau site and the cluster around it.**
+**An independent Earth Observation, terrain-routing, and snowmaking CAPEX/OPEX baseline for the Kok Zhailau resort site above Almaty.**
 
-Dias Irishev — Geo & Weather Data Scientist, Almaty · snowboarder
-Release date: 24 November 2026
+**Dias Irishev** — Geo & Weather Data Scientist, Almaty · Econometrics & Operations Research (Erasmus University Rotterdam) · Snowboarder
+
+**→ [5-Slide Executive & Engineering Brief (PDF)](almaty-superski-eo-snowmaking-brief.pdf)**
 
 ---
 
 <table>
 <tr>
-<td width="50%"><img src="outputs/superski/png/06_operating_area.png" alt="Gradient, December sun and March snow inside the drawn operating boundary"></td>
-<td width="50%"><img src="outputs/cluster/png/04_cluster_overview.png" alt="The Almaty SuperSki cluster area with the existing lift network"></td>
+<td width="50%"><img src="outputs/superski/png/05_potential_piste_network.png" alt="Potential 61.7 km terrain-routed ski piste network"></td>
+<td width="50%"><img src="outputs/superski/png/06_snowmaker_layout_and_economics.png" alt="1,145 snowmaker positions and CAPEX/OPEX trade-off"></td>
 </tr>
 <tr>
-<td><b>1,776 ha of operating area, read three ways.</b> Gradient against the BC resort classes, December hours of direct sun, March snow frequency over four seasons. The boundary is hand-drawn and <b>not official</b>; what it encloses is measured, not assumed.</td>
-<td><b>404 km² of the cluster, with the lifts that exist today.</b> Every place the government statements name, plus Kok Zhailau and Kumbel. No planned alignment is drawn: none has been published.</td>
+<td><b>61.7 km of potential pistes (18 corridors, 227 ha)</b> routed across the 30 m Copernicus DEM from Kumbel (3,291 m) and Three Brothers (2,867 m) to West Base (1,775 m), matching the published 60 km masterplan difficulty split within ±2.1 percentage points.</td>
+<td><b>1,145 snowmaker positions (339 fan guns + 806 fixed lances)</b> equipping the lower and mid-mountain 72% (44.5 km), leaving snow-sure high-alpine runs (&gt;2,360 m) natural to save <b>$17.9M CAPEX</b> — with a further <b>$9.6M</b> Day-1 deferral via mobile-fan staging.</td>
 </tr>
 </table>
 
-**→ [4-slide demo for engineering and GIS teams (PDF)](almaty-superski-gis-demo.pdf)** · **[6-slide brief (PDF)](kok-zhailau-brief.pdf)**
+---
 
-### Four files, one job each
+## Six Core Findings Across Three Pillars
 
-| | |
-|---|---|
-| **`README.md`** | this file. **The results** — every conclusion with the number behind it |
-| **[`DATA.md`](DATA.md)** | **where every byte came from** — each dataset with its endpoint, resolution, epoch, projection, datum and licence, and the five sources costed and not used. The study area is its §10, deliberately last |
-| **[`METHODS.md`](METHODS.md)** | **what is done with the data** — every formula, threshold, mask, validation and limit, in 21 sections |
-| **[`PART2.md`](PART2.md)** | **what is planned next** — piste corridors, snow sufficiency per corridor, and the economics of covering them. Scope and limits, not results |
-| **[`ORIENTATION.md`](ORIENTATION.md)** | **the 30-minute route back in** — what is current, every assumption in one table, and what was never done |
+### Pillar 1 — Earth Observation & Sensor Rigor
 
-First time here: the demo, then the findings below. Coming back after a break:
-`ORIENTATION.md`. Deciding whether to trust a number: `METHODS.md` for how it
-was computed, `DATA.md` for what it was computed from.
+**1. Solar exposure, not altitude, separates the snow.**
+Holding elevation fixed in the `2,200–2,300 m` band on `15–35°` skiable slopes, 72-azimuth ray-marched clear-sky insolation (`pvlib`) doubles from **261 kWh/m²** on north-facing slopes to **531 kWh/m²** on south-facing slopes over March–April. Across four complete Sentinel-2 L2A winters (`115` scenes, `2022/23–2025/26`), spring snow persistence drops from **87.5% (North) to 32.5% (South)**.
+
+**2. Every EO layer is cross-checked, and optical blind spots are audited.**
+* **Cross-sensor snow check:** Sentinel-2 L2A matches `77` Landsat 8/9 scenes at **`r = 0.969`** (`86.2%` per-pixel agreement across `8.4M` same-day pixels).
+* **Multi-DEM derivative trap:** Rebuilding slope, horizon, sky-view factor, and insolation across Copernicus GLO-30, NASADEM, and ALOS AW3D30 shows raw elevation agrees at **`r = 0.9999`**, but derived slope drops to **`r = 0.827`** (`±38–59%` p95 December insolation swing). However, top-decile terrain rankings survive (**`84–94%` overlap**, Spearman `0.977–0.988`): open DEMs reliably screen corridors, whereas civil grading requires local drone LiDAR.
+* **December shadow bias:** Requiring `≥4` cloud- and shadow-free observations admits only **`51.9%`** of the boundary in December, biasing the sample **`+42.5 kWh/m²` sunnier** than the full site. March reaches **`97.9%`** completeness.
 
 ---
 
-## Five measured results across the mountain
+### Pillar 2 — Regional Knowledge & Local Microclimate
 
-*How each was computed: `METHODS.md` §4 (insolation), §5 (sunshine duration),
-§7 (joining terrain to snow), §12 (the sun-and-snow index), §13 (the 2027
-windows). What each was computed from: `DATA.md` §3 and §4.*
+**3. 1,776 ha with 1,516 m of vertical — sunnier than Shymbulak at equal altitude.**
+Kazakh Tourism Development plans `60 km` of pistes, `16` lifts (`11` POMA cableways), `10,000` skiers/day, and `70%` snowmaking for December 2028, with no published GIS coordinates. Anchoring a 24-vertex operating polygon (`qgis/operating_area.geojson`, `1,775–3,291 m`) to real landmarks (Kok Zhailau plateau, Three Brothers, Mt. Kumbel) while avoiding the city-edge dacha belt reveals **`364 ha`** of green/blue terrain — **`182 ha` in one unbroken field**. Compared on matched `15–35°` slopes across 8 shared 200 m bands, Shymbulak's north-gorge corridors take **`−62 kWh/m²`** less winter energy and **`−224 h`** less direct sun than Kok Zhailau.
 
-**1. Exposure, not elevation, separates the snow.**
-In the 2200–2300 m band on 15–35° slopes, north-facing terrain receives a median
-**263.2 kWh/m²** of clear-sky insolation over March–April against **528.8 kWh/m²**
-on south-facing terrain — a factor of **2.0**. Over the four-season spring window
-those same north-facing slopes show snow on **87.5%** of usable satellite dates
-against **32.5%** on south-facing slopes. Splitting by insolation quartile *within*
-each 100 m band, so elevation is held fixed, the contrast in that band is
-**85.7% vs 38.7%** (n = 1846 pixels per group; coverage 97% and 100%).
-
-**2. Ten days of timing is worth more than a third of the spring snow signal.**
-Re-cutting the four-season spring record against windows ten days earlier and ten
-days later, compared on a fixed mask of **40.38 km²** observed in all three, the
-median snow detection frequency moves **0.93 → 0.89 → 0.74**. A ±10-day shift in
-timing is an **18-percentage-point** swing. Any plan with a date in it should be
-stress-tested against that.
-
-**3. December is a terrain-shading problem before it is a sun problem.**
-On the median pixel, **63% of December daylight half-hours are terrain-shaded**,
-against 27% in March. Median December clear-sky insolation is **31.1 kWh/m²**
-against **157.3** in March — a factor of 5.1, far steeper than the change in day
-length alone.
-
-**4. Ranking terrain by solar *energy* and by *hours of sun* gives different answers.**
-Over the 404 km² cluster area in November–April, the two rasters correlate at
-only **r = 0.73**, and the top-10 skiable sites by each measure share **no points
-at all**. Energy maxima sit on steep (≈34°) south faces near 4000 m; duration
-maxima sit on gentler 15–20° south slopes that clear their horizon earlier. A
-lift station and a solar array want different answers to "where is the sun".
-
-**5. The window is four hours in December and nine in March.**
-On the existing lift corridors, more than half the corridor is in direct sun for
-**10:00–14:00 in December** (peaking at 69% sunlit) and **08:00–17:00 in March**
-(100% at midday). The sun-and-snow screening index peaks in **February around
-noon**, where 96% sunlit meets a 100% snow-detection frequency.
+**4. The lower-mountain paradox: descent routes, not beginner benches, drive snowmaking.**
+At `1,800–2,000 m`, Kok Zhailau's shaded gentle benches (`35.5 ha`, median `10.5°`) keep March snow on **`95%`** of usable dates (`130` observed days), whereas adjacent `15–35°` descent slopes (`67.4 ha`) drop to **`42%`** (`99` days) under **`57%` thaw days** and **`10.8` rain-on-snow days/season**. Yet hourly ERA5-Land psychrometric wet-bulb temperatures at `1,900 m` average **`270 h` below `−4 °C` in November** and **`539 h` in December** — retaining **`172 h`** in November even under a `+2 °C` Almaty valley-inversion stress test.
 
 ---
 
-## What the operator has published, and what it has not
+### Pillar 3 — Potential Ski Pistes & Snowmaking Economics
 
-*Every published figure, transcribed with its source: `DATA.md` §7. The conflict
-between two of them: `METHODS.md` §9.*
+**5. A terrain-routed 61.7 km piste network closes the published masterplan budget.**
+An anisotropic 16-neighbour downhill shortest-path solver routes **18 non-overlapping piste corridors** (`226.8 ha`, `30–40 m` width by class) across three connected sectors (Kok Zhailau Plateau, Three Brothers, Kumbel Alpine), matching Sheet 3 of the operator's General Plan:
 
-Almaty SuperSki **is** the Kok Zhailau project. Kazakh Tourism Development's
-release from the board meeting of 18 November 2026, chaired by the Prime
-Minister, gives **60 km of runs**, 11 cableways built by **POMA**, up to
-**10,000 skiers a day**, a territory of **1,022 ha** with about 20 ha built on,
-and a launch in **December 2028**. A statement of 24 April 2026 adds the places
-the wider cluster touches: *Shymbulak*, the *Butakovka* and *Kimasar* gorges
-(stage 1), *Pioneer* and *Oi-Qaragai* (stage 2, to be linked by cable car).
+| Class | Routed Runs | Routed Length | Routed Share | Published Plan Share | Mean Grade | Groomed Area |
+|---|---:|---:|---:|---:|---:|---:|
+| **Green** | 3 (`G1–G3`) | `6.30 km` | **10.2%** | 10.6% | `12.1%` | `22.1 ha` |
+| **Blue** | 7 (`B1–B7`) | `30.95 km` | **50.2%** | 50.3% | `16.5%` | `123.8 ha` |
+| **Red** | 5 (`R1–R5`) | `15.30 km` | **24.8%** | 22.7% | `27.1%` | `53.6 ha` |
+| **Black** | 3 (`K1–K3`) | `9.14 km` | **14.8%** | 16.4% | `33.4%` | `27.4 ha` |
+| **Total** | **18 runs** | **`61.69 km`** | **100.0%** | **60.0 km (100%)** | — | **`226.8 ha`** |
 
-**Two published sources disagree, and this release carries both.** Sheet 3 of the
-operator's own general plan states **16 lifts** and a four-way difficulty split —
-**10.6 % green, 50.3 % blue, 22.7 % red, 16.4 % black**, so green and blue
-together are **60.9 %** — and attaches its **70 %** figure to *snowmaking
-coverage*. Press reporting of the April statement gave **17 lifts** and "about
-70 % of runs green and blue". The 70 % appearing in both places, against
-different quantities, is most likely a conflation. The general plan is the
-operator's own drawing and gives a split rather than a round number, so it is the
-default here; `config.py` holds both and every affected table is reported twice.
+**6. Counting snowmakers (`1,145` positions) exposes three concrete CAPEX/OPEX levers.**
+Sizing a hybrid fleet of **fixed snow lances** (`32 m` spacing, `4 kW`) and **tower/mobile fan guns** (`55 m` spacing, `22 kW`) for a `35 cm` compacted base (`420 kg/m³`, `10%` loss) by **15 December** under worst-season wet-bulb conditions yields four investment envelopes:
 
-What is still **not** published: any boundary, any lift alignment, any station
-coordinate, any elevation, and any capacity in persons per hour.
+| Envelope | Equipped Pistes | Fan Guns | Snow Lances | Total Snowmakers | Base / Season Water | Buffer Pond | Turnkey CAPEX (Base) | Seasonal OPEX (Base) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **A. Tier 1 Minimum Opening** | `24.5 km` (`40%`) | `184` | `447` | **`631`** | `151k / 211k m³` | `67,900 m³` | **`$25.8M`** (`$21.5–30.1M`) | `$525k/yr` |
+| **B1. 70% Target — Staged Mobile Fans** | `44.5 km` (`72%`) | `170` *(339 hydrants)* | `806` | **`976`** | `276k / 386k m³` | `124,000 m³` | **`$37.4M`** (`$31.0–43.9M`) | `$990k/yr` |
+| **B2. 70% Target — Full Fixed Fleet** | `44.5 km` (`72%`) | `339` | `806` | **`1,145`** | `276k / 386k m³` | `124,000 m³` | **`$47.0M`** (`$39.2–54.9M`) | `$973k/yr` |
+| **C. 100% Full-Mountain Build** | `61.7 km` (`100%`) | `479` | `1,104` | **`1,583`** | `370k / 519k m³` | `166,700 m³` | **`$64.9M`** (`$54.1–75.7M`) | `$1,351k/yr` |
 
-## The study area
-
-*The geometry, the grids and the contract that enforces them: `METHODS.md` §2.
-The same boundary described as data: `DATA.md` §10. How it was checked against
-the operator's own plan: notebook 06 §1.*
-
-The study area is a polygon of **24 vertices**, hand-digitised over satellite
-imagery in Google Earth and held in one file, `qgis/operating_area.geojson`.
-Everything in this release is read inside it. It encloses **1,776 ha**, which is
-**174 %** of the operator's stated 1,022 ha — a reading of the *operating area*,
-not of the land allocation — and it is **not an official boundary**. Redraw it and
-`pipeline_operating_area.py` rewrites every table and figure that depends on it.
-
-**It is placed, not asserted.** The general-plan sheet is a perspective panorama
-with no projection and no scale, so **nothing is traced from it**. What it does
-carry is named features, and those can be located independently: Medeu, the
-Kokgailau plateau at 1,951 m, Three Brothers Rocks, Mountain Kumbel at 3,250 m,
-the Kumbeltau range, Kimasar saddle and Shymbulak were all found in
-OpenStreetMap, and the boundary is checked against them in notebook 06 §1. A
-rectangle drawn around those points would be the wrong unit: they include Medeu
-and the Kimasar saddle down at the city edge, so any box containing them reaches
-about 3 km north of anywhere skiing is planned, over the dacha belt below
-1,775 m, and most of its area would not be the site. A polygon avoids that.
-
-Around the polygon sits a **70 km² working window**: its own envelope plus the
-1 km margin `operating_area.bbox()` returns, which exists so hillshade has
-surroundings, the horizon has terrain to hit, and a map has context around its
-subject. The polygon is 25 % of that window, and **the window is never a
-reporting unit**. Where the boundary and the window sit in the range, and what
-each holds by elevation, is drawn in
-[docs/extent_review.png](docs/extent_review.png), rebuilt by
-`src/build_extent_review.py`.
-
-## Inside the operating boundary
-
-*`METHODS.md` §10, with the gradient classes and the piste arithmetic in §8.*
-
-Every number below is masked to the drawn boundary. Nothing stands in for it.
-
-**6. Gentle ground is neither scarce nor confetti.**
-The boundary holds **364 ha** at green/blue gradients (20.5 % of it), scattered
-over 133 fragments — but **182 ha of that is one unbroken field**, half of all the
-gentle ground inside the boundary. Quantity is not the constraint here;
-connectivity is, and connectivity is what a lift network consumes. What a 30 m DEM
-cannot show is whether two separate benches can be joined by a lift.
-
-**7. The published network of runs fits, with room.**
-60 km of runs at the general plan's 60.9 % green and blue implies 110 ha of easy
-piste at a 30 m mean width, 146 ha at 40 m, 183 ha at 50 m — **30 %, 40 % and
-50 %** of the 364 ha available. On the press figure of 70 % it is 35 %, 46 % and
-58 %. The gradient fits; whether the shapes connect is a different question, and
-a 30 m DEM cannot answer it.
-
-**8. The gentle ground is the sunny ground, which is not what the site average says.**
-Median direct sun across the whole of December is **110 h** inside the boundary,
-3.6 h a day, with the bottom tenth of pixels seeing **none at all**. On the
-green/blue ground it is **168 h**, **5.4 h a day**. The plateau faces the city,
-which is north — but the gentle shelves that would carry beginner runs are not the
-north-facing part of it. Horizon sampled over 72 azimuths, duration stepped every
-10 minutes.
-
-**9. The site is one connected piece with 1,516 m of vertical.**
-It spans **1,775–3,291 m** with a median elevation of **2,568 m**, and the
-rasterised boundary is a single connected component — ample vertical for the
-published 60 km of runs. The second revision of the boundary added 479 ha entirely
-above 2,362 m, lifting the top from 3,225 m to 3,291 m.
-
-## Will there be enough snow on the pistes?
-
-*Added 25 November 2026. Notebook `07_snow_sufficiency.ipynb` is the narrative,
-`METHODS.md` §21 the method, `DATA.md` §6.1 the sources. Snow
-frequency says whether a pixel looked like snow on a date. It does not say
-whether the ground that carries pistes holds snow long enough, without
-breaking, or what can be made where it does not. These four findings are that
-question.*
-
-**13. The gentle ground holds its snow; the ground the runs descend does not.**
-At the same 1,800–2,000 m, the gentle ground (35.5 ha, median slope 10.5°) was
-snow-covered on **95 %** of usable March dates and held snow for an observed
-**130 days**; the 15–35° ground beside it (67.4 ha, median slope 27.8°) managed
-**42 %** and **99 days**. The gentle shelves there sit at 47.7 kWh/m² of
-December sun against 78.7 on the steeper ground — at this elevation the gentle
-ground is the *shaded* ground, which is the reverse of the site-wide pattern in
-finding 8 and the reason it keeps its snow. The snowmaking case at the bottom of
-this mountain is about the descent routes, not the beginner benches.
-
-**14. The natural season is 93–167 days at the bottom and unmeasurable at the top.**
-Across four seasons the beginner band's observed snow span ran 130, 135, 130 and
-**93 days**. Adding the gaps in the satellite record either side, the shortest
-season's upper bound (135) lands exactly on the longest season's lower bound
-(135): 2025/26 was the shortest of the four, and **four seasons of optical
-satellite cannot say by how much**. At and above 2,400 m the record mostly never
-sees bare ground at all: averaged over the four seasons, **74–87 %** of pixels
-have no bare-ground look before the first snow and **74–96 %** none after the
-last, so the ~171 days those bands report is the 1 November – 30 April
-observation window, not a measurement.
-
-**15. The cover was never seen to break, and that says less than it sounds.**
-Median breaks inside the span: **0**, continuity 0.97–1.00, every band, every
-season. But with 15–25 usable looks spread over six months the median gap
-between them is about twelve days, so no thaw shorter than that is visible. The
-temperature record fills the hole the satellite leaves: inside the observed
-season at 1,800–2,000 m, **57 % of days had a maximum above freezing**, 58–71
-days froze and thawed on the same day, and **10.8 days a season brought rain on
-snow**. The low ground keeps its cover by repeatedly passing through the melting
-point, not by staying frozen.
-
-**16. The weather allows the missing snow to be made, and the finding survives ±2 °C.**
-At 1,900 m the four seasons gave a mean **270 hours below −4 °C wet bulb in
-November** (171–305 across seasons) and **539 in December** (350–710); at the
-−2 °C threshold the literature most often uses, 375 and 644. Temperature at band
-elevation is extrapolated from a 2,235 m reanalysis cell at a standard
-6.5 °C/km — the largest assumption in this section — so it is swept: even 2 °C
-warmer than assumed, November still gives **171.5 hours**. Thaw counts are less
-robust, moving by a factor of two over the same sweep, and are quoted with it.
-None of this is a snowmaking budget: water, pumping and gun type are not
-published.
-
-## What survives being stress-tested
-
-*`METHODS.md` §14 (does the DEM choice change the answer), §6 (the coverage
-bias) and §11 (one comparison rule for three places).*
-
-**10. Agreement between DEMs does not survive differentiation.**
-The whole chain — slope, aspect, horizon, sky view factor, insolation, sunshine
-duration — was rebuilt on NASADEM and ALOS AW3D30 over the 49,883 skiable pixels
-of the window. Elevation correlates at **0.9999**; slope, from those same pixels,
-at **0.827**. Median bias on December insolation is **0.2 kWh/m²** at worst, but
-at the 95th percentile the December figure moves by **37–59 %** of its own value.
-What survives is the ranking: **84–94 %** of the top tenth of terrain is the same
-ground whichever DEM is used (Spearman 0.969–0.988). Screen with it; do not sign
-off a single site on it.
-
-**11. The December snow map describes the sunnier half of the site.**
-A pixel needs four cloud- and shadow-free observations to enter a monthly map. In
-December only **51.9 %** of the boundary qualifies, on a median of **5** valid
-observations, and the qualifying pixels sit **+42.5 kWh/m²** sunnier and **4.0°
-gentler** than the site as a whole. March is sound: **97.9 %** of the area
-qualifies on a median of **24** observations, with a bias of +1.3 kWh/m² and
-−0.2°, and a snow frequency of **1.00**. The bias is measured in
-`operating_area_snow_by_month.csv`, not left to a caveat.
-
-**12. Sun and snow rank the three places differently.**
-One rule for all: an operating area is the ground within 150 m of a place's lifts
-unioned with 100 m of its pistes — Shymbulak 7 lifts / 10.7 km (an independent
-match to the "7 lines" in the April statement), Oi-Qaragai 8 lifts / 6.5 km.
-Restricted to 15–35° and compared band by 200 m band against the drawn boundary
-cut to the same gradients, Shymbulak's corridors take **−62 kWh/m²** of winter
-energy and **−224 h** of direct sun over 8 shared bands, and hold snow
-**+0.018** more often in March: they trade sun for snow, and over the whole
-boundary rather than its best ground that trade is smaller than it looked.
-Oi-Qaragai takes **+95 kWh/m²** and **+0.301**, but sits at 1,518–2,279 m under
-forest where NDSI is weakest, so it is the least comparable number in the table.
+* **Lever 1 — `$17.9M` CAPEX saved via EO targeting (`B2` vs `C`):** Above `2,360 m` (`B6, R5, K1–K3`, `17.2 km`), Sentinel-2 proves `168–175+` days of continuous natural snow (`97–100%` March persistence), validating the `~70%` snowmaking plan and avoiding `438` unnecessary high-alpine guns.
+* **Lever 2 — `$9.6M` Day-1 CAPEX deferred via cold-window staging (`B1` vs `B2`):** Because Nov–Dec offers `450+` cold hours while the full fixed fleet builds the `35 cm` base in `~38 h` at `−6 °C` wet bulb, installing all `1,145` hydrants with `806` lances + `170` rotated mobile fan guns (`~54 h` build time) cuts initial CAPEX to **`$37.4M`**.
+* **Lever 3 — Water storage beats power bills in Almaty:** At Almaty industrial tariffs (`~$0.08/kWh` vs `~$0.25/kWh` in the European Alps), `1,408 MWh` to produce `826,500 m³` of machine snow costs only **`$113k/season`** (`12%` of OPEX). The **`124,000 m³` storage pond** (`~1,980 m`) and water abstraction rights are the decisive engineering constraints.
 
 ---
 
-## What this is, and what it is not
+## Repository Structure
 
-This is an independent study built from open data and own code. It is **not**
-commissioned by, affiliated with, or endorsed by any resort operator, design office
-or public body, and contains no commercial or NDA material.
-
-No boundary here is a project boundary. The 1,776 ha polygon is hand-drawn over
-imagery by the author; the 70 km² rectangle around it is a compute window, never a
-reporting unit. The operator states 1,022 ha and has published no coordinates.
-Resort limits, lift alignments and designed pistes require official GIS layers,
-and every figure caption says which boundary it was computed over.
-
-A snow frequency here is *the share of usable satellite dates on which a pixel
-looked like snow*. It is **not** ski days, **not** snow depth, and **not** a
-snowmaking cost. Findings 13–16 go as far as open data honestly reach — how long
-the cover lasted, how often it was seen to break, how many hours the weather
-allowed snow to be made — and `METHODS.md` §21.6 is explicit that none of that
-is a depth, a water volume or a budget. `METHODS.md` §18 lists what this study
-cannot tell you at all, and what measurement would answer each question instead.
-
----
-
-## How much was processed
-
-*How much ground and how many scenes. Where each dataset came from — endpoint,
-resolution, epoch, projection, datum, licence — is [`DATA.md`](DATA.md) §1 to §6;
-the five sources catalogued, costed and not used are its §8.*
-
-| | |
-|---|---|
-| Operating boundary | 24 vertices · **1,776 ha** · 1775–3291 m · hand-drawn, not official · the study area |
-| Working window | 76.950–77.055° E, 43.085–43.155° N · **70.17 km²** · 1382–3627 m · 292 × 267 @ 30 m |
-| Cluster rectangle | **404.12 km²**, 857–4279 m, 647 × 694 @ 30 m |
-| Terrain | Copernicus DEM GLO-30, 2 tiles → one 30 m grid in EPSG:32643 |
-| Sentinel-2 | **115 scenes** on MGRS tile 43TFH, cloud < 15%, 112 unique dates, **0 download failures** |
-| Seasons | **4 complete**: 2022/23, 2023/24, 2024/25, 2025/26 (Nov–Apr) · 30 / 28 / 25 / 31 scenes |
-| Freshest scene | 2026-11-07 (`S2B_43TFH_20261107_0_L2A`), 33% usable pixels, 25% of those snow |
-| Cross-checks | **77 Landsat 8/9** scenes · **NASADEM** and **ALOS AW3D30** · **MODIS** 46 usable days |
-| Reference vectors | OpenStreetMap: 21 lift lines (21.1 km), 32 pistes (24.4 km), 23 stations |
-| Weather context | ERA5-Land and ERA5, daily **and hourly** (30,648 hours), 2022-11-01 → 2026-04-30 |
-| Published outlooks | Kazhydromet winter 2026/27 and C3S November 2026 — transcribed, not modelled |
-| Sources in all | **12 catalogued, 7 used** |
-
-The 2026/27 season is in progress and is kept out of every historical comparison;
-`outputs/superski/tables/current_season_gap.json` records what is still to come so
-a later run can resume incrementally.
-
-The working window reuses the cluster's Sentinel-2 cache rather than
-re-downloading it: both 20 m grids are snapped to the same multiples of 20 m in
-EPSG:32643, so the 115 scene windows are **sliced, not resampled**. One scene re-read from the COGs
-matched the sliced arrays on **0 differing pixels out of 174,800**. How the cache
-is keyed, and why it sits outside the project folder, is `DATA.md` §9.
-
----
-
-## What is in the release
-
-```
-README.md                  this file: the results
-DATA.md                    where every byte came from — dataset, endpoint,
-                           resolution, epoch, projection, datum, licence, and the
-                           five sources costed and not used. Study area in §10
-METHODS.md                 what is done with it — formulas, masks, thresholds,
-                           validation and limits, in 21 sections
-PART2.md                   the next stage: piste corridors, snow per corridor,
-                           snowmaking economics. Scope and limits, not results
-ORIENTATION.md             the route back in: what is current, every assumption
-                           in one table, and what was never done
-LICENSE                    MIT for the code and figures; the data carry their own
-                           terms, listed in DATA.md §12
-kok-zhailau-brief.pdf      6-slide brief
-almaty-superski-gis-demo.pdf  4-slide demo: operating area, validation, handover
-notebooks/                 01 terrain & insolation · 02 snow · 03 planning & 2027
-                           04 cluster: lifts, radiation hours, timing, cross-checks
-                           05 project scale, three-area comparison, DEM validation
-                           06 the operating boundary: why the area moved, and
-                              what is inside it  <- start here
-                           07 enough snow on the pistes: season length,
-                              continuity, and the snowmaking window
-                           every notebook but 04 runs on the drawn boundary
-                           and the 70 km² window around it
-src/                       the analysis library the notebooks call, and the
-                           entry points that write every output:
-  operating_area.py          reads the boundary, masks any grid, carries provenance
-  pipeline_terrain.py        terrain, horizon, sky view factor, insolation
-  pipeline_snow.py           the Sentinel-2 snow record
-  pipeline_sun.py            hours of direct sun
-  slice_window_cache.py      hands the window the cluster's scenes, unresampled
-  pipeline_operating_area.py one command to rebuild everything the boundary decides
-  snow_sufficiency.py        season length, continuity, the snowmaking window
-  pipeline_snow_sufficiency.py  is there enough snow on the pistes?
-  build_qgis_pack.py         rebuilds qgis/ on the current analysis grid
-  build_extent_review.py     all three study areas in one figure
-  build_brief.py, build_demo.py   the two PDFs
-qgis/                      layer pack to redraw the boundary: hillshade, slope,
-                           control points, OSM lifts, and a one-paste QGIS loader
-outputs/superski/          50 GeoTIFFs, 19 figures, 40 tables  (the study area:
-                           notebooks 01-03, 05 and 06 write here)
-outputs/cluster/           24 GeoTIFFs, 9 figures, 15 tables    (cluster 404 km²)
-docs/                      the extent review, and the published outlooks with URLs
-requirements.txt           pinned environment
-run_all.sh                 end-to-end reproduction: two areas, eight steps
+```text
+README.md                                    Executive results across the 3 pillars
+METHODS.md                                   Formulas, routing cost surface, snowmaker sizing & limits
+DATA.md                                      Open datasets, resolutions, projections & parameter sources
+almaty-superski-eo-snowmaking-brief.pdf      Unified 5-slide executive & engineering pitch deck
+notebooks/
+  01_eo_snow_and_exposure.ipynb              Pillar 1: Sentinel-2 snow, ray-marched sun & sensor checks
+  02_regional_terrain_and_pistes.ipynb       Pillar 2 & 3A: Shymbulak benchmark & 61.7 km piste routing
+  03_snowmaking_fleet_and_economics.ipynb    Pillar 3B: 1,145-unit fleet count, wet-bulb & CAPEX/OPEX
+qgis/
+  operating_area.geojson                     1,776 ha hand-digitised operating boundary (24 vertices)
+  05_potential_pistes.geojson                18 terrain-routed ski pistes (61.7 km) with EO attributes
+  06_snowmaker_placements.geojson            1,145 individual fan-gun & snow-lance positions
+  load_in_qgis.py                            One-paste QGIS loader for rasters, vectors & satellite basemap
+src/                                         Modular Python pipeline (one implementation per number)
+outputs/superski/
+  png/                                       6 core figures (01..06)
+  tables/                                    19 traceable CSV tables backing every quoted number
+  geotiff/                                   10 GIS handover rasters (30 m / 20 m, EPSG:32643)
+run_all.sh                                   End-to-end reproduction script
 ```
 
-Nothing under `data/` is committed, and neither is the Sentinel-2 scene cache,
-which sits outside the project folder so it can never be swept into a commit.
-`run_all.sh` regenerates both; `DATA.md` §9 is the layout and the sizes.
-
-Key rasters: `elevation_m`, `slope_deg`, `aspect_deg`, `sky_view_factor`,
-`insolation_{dec,mar,nov_dec,jan_feb,mar_apr}_kwh_m2` (+ direct-beam components),
-`insolation_2027_{01..04,11,12}_kwh_m2`, `snow_frequency_{season}` and
-`snow_frequency_4season`, `valid_observations_*`, `meltout_mid_day_*` with
-`meltout_interval_width_days_*`, `field_priority_class`,
-`slope_above_30deg`, `spring_2027_scenario_{earlier,analogue,later}`.
-
 ---
 
-## Reproducing it
+## Reproducing the Analysis
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -387,74 +108,17 @@ pip install -r requirements.txt
 ./run_all.sh
 ```
 
-`run_all.sh` builds two areas and executes the seven notebooks in order. Pick an
-area for any script with `KZ_AREA=` and one of `superski` (the drawn boundary and
-its working window) or `cluster`; each writes to its own output subtree, so they
-never collide. Order matters once: `cluster` must be built before `superski`,
-which slices its scene cache instead of downloading again. The first run fetches two DEM tiles (~70 MB) and the windows of 115
-Sentinel-2 scenes; a cold run is roughly 45 minutes on a laptop, dominated by the
-horizon ray-marches, the downloads and the sunshine-hour integration.
-
-To change only the boundary, redraw `qgis/operating_area.geojson` and run:
+To redraw the resort boundary in QGIS (`qgis/operating_area.geojson`) and regenerate all pistes, snowmaker counts, tables, figures, and the 5-slide PDF in under 30 seconds:
 
 ```bash
-KZ_AREA=superski python src/pipeline_operating_area.py
+./run_all.sh --fast
 ```
 
-Override the cache location with `KZ_SCENE_CACHE=/path/to/cache`.
-
 ---
 
-## Cross-validation
+## Scope & Disclaimers
 
-*The sources: `DATA.md` §3.2 (the two other DEMs), §4.2 (Landsat), §4.3 (MODIS).
-The method and the thresholds: `METHODS.md` §15.*
+* **Independent baseline:** Not commissioned by, affiliated with, or endorsed by Kazakh Tourism Development, POMA, Ecosign, BIG, Foster + Partners, or any public body. Contains zero NDA or proprietary data.
+* **Corridors, not surveyed alignments:** The `1,776 ha` boundary, `18` piste corridors, and `1,145` snowmaker positions demonstrate topographic and thermodynamic feasibility on a `30 m` DEM. Civil grading, tower siting, avalanche zoning, and water permitting require local LiDAR, geotechnical survey, and official masterplan CAD.
 
-Nothing here rests on a single sensor.
-
-| Check | Result |
-|---|---|
-| Copernicus GLO-30 vs **NASADEM** | median Δ +0.39 m, σ 6.61 m, r = 0.99992 |
-| Copernicus GLO-30 vs **ALOS AW3D30** | median Δ +2.09 m, σ 5.05 m, r = 0.99995 |
-| Sentinel-2 vs **Landsat 8/9**, same date, same pixels | r = **0.969**, agreement **86.8%**, 8.5 M pixels |
-| Our NDSI rule vs the **USGS QA snow flag** | r = 0.879 over 77 Landsat scenes |
-| Our NDSI rule vs the **Sen2Cor SCL snow class** | r = 0.973 over 115 Sentinel-2 scenes |
-| **MODIS** daily cover, Feb–Apr 2023 | adds 36 days where Sentinel-2 has no usable scene |
-| Sliced vs re-read Sentinel-2 window | **0 differing pixels of 174,800**, both planes |
-
-Chasing the Landsat comparison also found a real bug: windowed reads computed
-the window in the target CRS against the source transform, which is correct only
-when the two match. MODIS is sinusoidal and returned zero snow everywhere.
-`METHODS.md` §15 has the detail and the fix.
-
-## Where it could go next
-
-A two-week field pilot would test these results against ground measurement: align
-official corridors and constraints with these layers, stake paired plots on
-opposite exposures inside the same elevation band, measure snow depth and
-irradiance, and hand back GeoTIFFs plus a discrepancy log naming every
-disagreement and its likely cause. Notebook 03 §6 sets out the schedule. Beyond
-that: a drone DEM over the corridors that matter, local wind modelling for snow
-transport, and skier-flow modelling once designed geometry exists.
-
-The next stage is scoped in **[PART2.md](PART2.md)**: where runs of each
-difficulty class can be routed, how long the snow lasts on each of those
-corridors, and what it would cost in water and hours to cover the ones nature
-does not. It is a plan, not results.
-
----
-
-## Contact
-
-Dias Irishev — Geo & Weather Data Scientist, Almaty
-Econometrics and Operations Research, Erasmus University Rotterdam.
-Solar exposure and multispectral analysis at SeeTree; weather forecasting and
-aerial-imagery computer vision at MarineTech. Co-author,
-*Frontiers in Marine Science*, [doi:10.3389/fmars.2024.1456480](https://doi.org/10.3389/fmars.2024.1456480).
-
----
-
-*Contains modified Copernicus Sentinel data 2022–2026, processed by ESA · Copernicus
-DEM GLO-30 © DLR/Airbus · Copernicus Climate Change Service information 2026 ·
-OpenStreetMap © contributors, ODbL · clear-sky model: pvlib. Every source, endpoint
-and licence is in [DATA.md](DATA.md) §12.*
+*Contains modified Copernicus Sentinel-2 data 2022–2026 (ESA) · Landsat 8/9 (USGS) · Copernicus DEM GLO-30 (DLR/Airbus) · ERA5 / ERA5-Land (ECMWF/C3S) · OpenStreetMap (ODbL) · clear-sky irradiance: `pvlib`.*

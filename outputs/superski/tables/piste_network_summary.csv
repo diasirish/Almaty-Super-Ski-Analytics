@@ -1,0 +1,5 @@
+difficulty,label,runs,routed_km,target_plan_km,routed_share_pct,published_plan_share_pct,area_ha,mean_width_m,mean_grade_pct,elev_range_m,median_march_snow_freq,median_snow_span_days
+green,Green (Beginner),3,6.3,6.36,10.2,10.6,22.1,35.0,12.1,1775-2302,1.0,147.0
+blue,Blue (Intermediate-Easy),7,30.95,30.18,50.2,50.3,123.8,40.0,16.5,1775-3291,1.0,151.5
+red,Red (Advanced-Intermediate),5,15.3,13.62,24.8,22.7,53.6,35.0,27.1,1775-3225,1.0,139.0
+black,Black (Expert),3,9.14,9.84,14.8,16.4,27.4,30.0,33.4,1940-3288,1.0,167.5

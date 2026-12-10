@@ -85,10 +85,15 @@ def map_panel(ax, arr, grid, cmap="viridis", vmin=None, vmax=None, title="",
 
 
 def save(fig, name: str, subtitle: str | None = None) -> Path:
+    import textwrap
     if subtitle:
-        fig.text(0.005, -0.015, subtitle, fontsize=6.5, color="#444", va="top")
-    fig.text(0.005, -0.055 if subtitle else -0.015, ATTRIB, fontsize=6, color="#777",
-             va="top")
+        wrapped = textwrap.fill(subtitle, width=165)
+        n_lines = wrapped.count("\n") + 1
+        fig.text(0.01, -0.012, wrapped, fontsize=6.5, color="#444", va="top")
+        attr_y = -0.012 - 0.022 * n_lines - 0.006
+    else:
+        attr_y = -0.015
+    fig.text(0.01, attr_y, ATTRIB, fontsize=6, color="#777", va="top")
     p = OUT_PNG / name
     fig.savefig(p)
     plt.close(fig)

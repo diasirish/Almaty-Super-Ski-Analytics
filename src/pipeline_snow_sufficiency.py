@@ -87,9 +87,7 @@ def run(verbose: bool = True) -> dict:
 
     # ---- 1-2. the natural season, and how often it broke -------------------
     season_df = ss.season_table(hist, dem20, slope20, m20, px_ha)
-    season_df.to_csv(OUT_TAB / "piste_snow_season_by_band.csv", index=False)
     summary_df = ss.season_summary(season_df)
-    summary_df.to_csv(OUT_TAB / "piste_snow_season_summary.csv", index=False)
 
     grounds = list(summary_df.ground.unique())
     gentle = [g for g in grounds if g.startswith("gentle")][0]
@@ -121,16 +119,9 @@ def run(verbose: bool = True) -> dict:
     sens.to_csv(OUT_TAB / "snowmaking_lapse_sensitivity.csv", index=False)
 
     check = wet_bulb_method_check(hourly, cell_m, low_mid)
-    check.to_csv(OUT_TAB / "wet_bulb_method_check.csv", index=False)
 
     # ---- the join: what the weather did inside the observed season ---------
     thaw = {g: ss.thaw_table(hourly, cell_m, season_df, g) for g in grounds}
-    thaw_df = pd.concat([d.assign(ground=g) for g, d in thaw.items()],
-                        ignore_index=True)
-    thaw_df.to_csv(OUT_TAB / "thaw_and_rain_on_snow_by_band.csv", index=False)
-
-    # The thaw counts rest on the same extrapolated temperature as the
-    # snowmaking window, so they are swept across the same error.
     thaw_sens = pd.concat(
         [ss.thaw_table(hourly, cell_m, season_df, gentle, offset_c=off)
          for off in LAPSE_SENSITIVITY_C], ignore_index=True)
@@ -142,7 +133,6 @@ def run(verbose: bool = True) -> dict:
                       rain_on_snow_days_mean=("rain_on_snow_days", "mean"),
                       melting_degree_days_mean=("melting_degree_days_C", "mean"))
                  .round(1))
-    thaw_sens.to_csv(OUT_TAB / "thaw_lapse_sensitivity.csv", index=False)
 
     suff = pd.concat(
         [ss.sufficiency_table(summary_df, freq[g], making_df, thaw[g], g).assign(ground=g)
@@ -271,7 +261,7 @@ def figure(poly, dem20, slope20, m20, median_span, S2, summary_df, making_df,
     ax.legend(fontsize=7.0, loc="lower left", framealpha=0.92)
 
     fig.tight_layout()
-    return viz.save(fig, "08_snow_sufficiency.png", subtitle=(
+    return viz.save(fig, "04_natural_snow_and_wetbulb.png", subtitle=(
         "Snow span is the observed interval between the first and the last Sentinel-2 snow "
         "detection of a season — a lower bound, not an interpolated count of snow-covered "
         "days, and censored wherever the record never saw bare ground. Snowmaking hours are "

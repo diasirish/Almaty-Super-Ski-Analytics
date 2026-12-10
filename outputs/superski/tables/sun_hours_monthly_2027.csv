@@ -1,7 +1,0 @@
-year,month,month_name,days,median_sun_hours,mean_sun_hours,p95_sun_hours,max_sun_hours,median_hours_per_day,max_hours_per_day,median_h__drawn operating boundary,median_h__all terrain,median_h__skiable 15-35 deg
-2027,11,November,30,147.0,129.8,242.5,277.7,4.9,9.26,157.3,147.0,147.5
-2027,12,December,31,101.3,97.4,225.8,267.8,3.27,8.64,110.2,101.3,100.3
-2027,1,January,31,128.0,115.4,238.5,277.2,4.13,8.94,138.5,128.0,127.7
-2027,2,February,28,178.3,162.6,249.3,283.0,6.37,10.11,188.4,178.3,180.0
-2027,3,March,31,263.7,257.9,321.3,363.7,8.51,11.73,274.3,263.7,267.5
-2027,4,April,30,308.8,308.1,364.0,399.7,10.29,13.32,321.5,308.8,312.5
