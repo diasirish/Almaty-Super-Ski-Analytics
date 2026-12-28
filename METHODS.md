@@ -1,6 +1,6 @@
 # Methods & Engineering Specifications
 
-Every figure in `README.md`, the three notebooks, and `almaty-superski-eo-snowmaking-brief.pdf` is produced deterministically by `src/` and written to `outputs/superski/tables/`. All spatial grids operate in **UTM Zone 43N (`EPSG:32643`)** at `30 m` (terrain/solar) and `20 m` (Sentinel-2 snow).
+Every figure in `README.md` and the three notebooks is produced deterministically by `src/` and written to `outputs/superski/tables/`. All spatial grids operate in **UTM Zone 43N (`EPSG:32643`)** at `30 m` (terrain/solar) and `20 m` (Sentinel-2 snow).
 
 ---
 

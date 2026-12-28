@@ -101,7 +101,6 @@ This is a model with my own unit costs, not a quote. Shymbulak (`2,260–3,163 m
 README.md                                    What the study can calculate, and the results
 METHODS.md                                   Formulas, routing cost surface, congestion audit & snowmaker sizing
 DATA.md                                      Open datasets, resolutions, projections & parameter sources
-almaty-superski-eo-snowmaking-brief.pdf      Five-slide summary
 notebooks/
   01_eo_snow_and_exposure.ipynb              Snow, sun and sensor checks
   02_regional_terrain_and_pistes.ipynb       Comparison with Shymbulak, test runs, tight spots
@@ -130,7 +129,7 @@ pip install -r requirements.txt
 ./run_all.sh
 ```
 
-To redraw the resort boundary or pistes in QGIS and regenerate all tables, figures, notebooks, and the 5-slide PDF in ~35 seconds:
+To redraw the resort boundary or pistes in QGIS and regenerate all tables, figures and notebooks in ~35 seconds:
 
 ```bash
 ./run_all.sh --fast

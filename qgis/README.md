@@ -22,10 +22,9 @@ Ready-to-open GIS handover and interactive editing layers for Kok Zhailau / Alma
 2. Turn on the `slope classes` raster layer to see Green (`≤8.5°`), Blue (`8.5–19.3°`), Red (`19.3–31°`), and Black (`>31°`) terrain.
 3. With `>>> EDIT PISTES: 05_potential_pistes <<<` selected, click **Toggle Editing** (pencil icon):
    - Delete unwanted pistes, move vertices with the **Vertex Tool**, or click **Add Line Feature** to draw a new piste (set its `difficulty` attribute to `green`, `blue`, `red`, or `black`).
-4. Click **Save Layer Edits**, then recompute all 3D grades, DIN 32912 compliance, Sentinel-2 snow metrics, snowmakers, and the PDF deck from your drawn lines:
+4. Click **Save Layer Edits**, then recompute all 3D grades, DIN 32912 compliance, Sentinel-2 snow metrics and snowmakers from your drawn lines:
 
 ```bash
 python src/pipeline_pistes.py --from-geojson
 python src/pipeline_snowmaking.py
-python src/build_pitch_deck.py
 ```
