@@ -84,10 +84,10 @@ This is a model with my own unit costs, not a quote. Shymbulak (`2,260–3,163 m
 
 | Envelope | Equipped Segments | Fan Guns | Snow Lances | Total Snowmakers | Base / Season Water | Buffer Pond | Turnkey CAPEX (Base) | Seasonal OPEX (Base) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **A. Acute Thaw Core (`<2,200 m`)** | `14.0 km` (`21%`) | `28` | `130` | **`158`** | `86k / 121k m³` | `38,800 m³` | **`$9.6M`** (`$7.8–11.4M`) | `$163k/yr` |
-| **B. EO Problem-Zone Target (`<2,400 m`)** | **`25.2 km` (`38%`)** | **`45`** | **`242`** | **`287`** | **`155k / 217k m³`** | **`69,600 m³`** | **`$17.1M`** (`$14.0–20.3M`) | **`$301k/yr`** |
-| **C. Published 70% Plan (`~500-gun KTD`)** | `48.3 km` (`73%`) | `80` | `477` | **`557`** | `304k / 425k m³` | `136,600 m³` | **`$33.1M`** (`$27.0–39.2M`) | `$625k/yr` |
-| **D. 100% Full-Mountain Build** | `66.1 km` (`100%`) | `107` | `660` | **`767`** | `396k / 555k m³` | `178,400 m³` | **`$44.5M`** (`$36.2–52.7M`) | `$853k/yr` |
+| **A. Below `2,200 m`** | `14.0 km` (`21%`) | `28` | `130` | **`158`** | `86k / 121k m³` | `38,800 m³` | **`$9.6M`** (`$7.8–11.4M`) | `$163k/yr` |
+| **B. Below `2,400 m`** | **`25.2 km` (`38%`)** | **`45`** | **`242`** | **`287`** | **`155k / 217k m³`** | **`69,600 m³`** | **`$17.1M`** (`$14.0–20.3M`) | **`$301k/yr`** |
+| **C. About 70% of runs** | `48.3 km` (`73%`) | `80` | `477` | **`557`** | `304k / 425k m³` | `136,600 m³` | **`$33.1M`** (`$27.0–39.2M`) | `$625k/yr` |
+| **D. All runs** | `66.1 km` (`100%`) | `107` | `660` | **`767`** | `396k / 555k m³` | `178,400 m³` | **`$44.5M`** (`$36.2–52.7M`) | `$853k/yr` |
 
 * **How to read it:** spacing is set so that a `70%` build lands near the operator's announced `~500` guns (`~65` fan guns). On this network, equipping `73%` of pistes (`48.3 km`) takes **`557` snowmakers** (`80` fan guns + `477` lances). The model therefore compares coverage choices against that baseline; it does not test the announced figure itself.
 * **Starting below `2,400 m` (option B against C):** the first stage comes out `$13–19M` lower in the model. Over four winters, piste segments `≥ 2,400 m` (`40.9 km`) had a median March snow frequency of `100%` and `161–175` observed snow days. Satellites see cover, not depth, so snow-stake transects above `2,400 m` are needed before any decision about pipes there. Equipping **strictly the `< 2,400 m` problem segments** (`25.2 km`, `94.7 ha` across 13 runs — including only the lower `< 2,400 m` halves of `B4, B5, R2, R3, K1`) cuts the fleet by **`48%` to `287` snowmakers** (`$17.15M` vs `$33.08M`), while retaining a `+321–491%` worst-season cold-hour margin (`0` booster guns needed even at `+2 °C`).

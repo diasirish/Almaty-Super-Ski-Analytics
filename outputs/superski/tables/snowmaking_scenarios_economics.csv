@@ -1,5 +1,5 @@
 scenario,pistes_touched,equipped_km,network_share_pct,equipped_area_ha,fan_guns,snow_lances,total_snowmakers,mean_snowmakers_per_km,blitz_base_hours_at_minus6C,base_opening_water_m3,seasonal_water_m3,seasonal_machine_snow_m3,recommended_reservoir_m3,peak_pumping_m3_h,seasonal_energy_mwh,electricity_opex_base_kusd,capex_low_musd,capex_base_musd,capex_high_musd,seasonal_opex_low_kusd,seasonal_opex_base_kusd,seasonal_opex_high_kusd
-"Scenario A — Acute Thaw Core Only (<2,200 m segments)",13,13.97,21.1,52.8,28,130,158,11.3,103,86210,120694,258630,38800,616,307.0,24.5,7.83,9.6,11.36,125.3,163.4,207.6
-"Scenario B — EO Problem-Zone Target (<2,400 m segments, Recommended)",13,25.22,38.1,94.7,45,242,287,11.4,105,154733,216626,464199,69600,1105,623.0,49.8,13.98,17.15,20.32,231.5,301.3,382.0
-Scenario C — Published 70% Masterplan Blanket (~500-gun KTD Benchmark),16,48.28,73.0,185.8,80,477,557,11.5,109,303531,424943,910593,136600,2168,1689.0,135.1,26.95,33.08,39.21,481.2,624.6,789.3
-"Scenario D — 100% Full-Mountain Coverage (All 22 Pistes to 3,418 m)",22,66.14,100.0,242.7,107,660,767,11.6,104,396427,554998,1189281,178400,2832,2351.0,188.1,36.24,44.48,52.72,659.8,853.1,1074.2
+"Scenario A — Below 2,200 m",13,13.97,21.1,52.8,28,130,158,11.3,103,86210,120694,258630,38800,616,307.0,24.5,7.83,9.6,11.36,125.3,163.4,207.6
+"Scenario B — Below 2,400 m",13,25.22,38.1,94.7,45,242,287,11.4,105,154733,216626,464199,69600,1105,623.0,49.8,13.98,17.15,20.32,231.5,301.3,382.0
+Scenario C — About 70% of runs (spacing calibrated to ~500 announced guns),16,48.28,73.0,185.8,80,477,557,11.5,109,303531,424943,910593,136600,2168,1689.0,135.1,26.95,33.08,39.21,481.2,624.6,789.3
+Scenario D — All runs,22,66.14,100.0,242.7,107,660,767,11.6,104,396427,554998,1189281,178400,2832,2351.0,188.1,36.24,44.48,52.72,659.8,853.1,1074.2

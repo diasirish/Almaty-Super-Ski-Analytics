@@ -66,7 +66,7 @@ def figure_snowmaking(sized_df: pd.DataFrame, scenarios_df: pd.DataFrame,
     cs24 = ax_map.contour(np.where(mk, dm, np.nan), levels=[sm.EO_PROBLEM_SNOWLINE_M],
                           colors=["#b5381a"], linewidths=1.3, linestyles="--",
                           extent=ext, origin="upper", zorder=7)
-    ax_map.clabel(cs24, fmt="2,400 m EO snowline", fontsize=7.0, inline=True)
+    ax_map.clabel(cs24, fmt="2,400 m", fontsize=7.0, inline=True)
 
     tr = Transformer.from_crs("EPSG:4326", G.crs, always_xy=True)
     bx, by = tr.transform(*zip(*poly.exterior.coords))
@@ -131,19 +131,17 @@ def figure_snowmaking(sized_df: pd.DataFrame, scenarios_df: pd.DataFrame,
         ax_map.scatter(f_arr[:, 0], f_arr[:, 1], s=34, c="#d90429", marker="^",
                        alpha=0.96, linewidths=0.55, edgecolors="white", zorder=12)
 
-    rec_eo = scenarios_df.iloc[1]   # Scenario B: EO <2,400 m Target
-    rec_70 = scenarios_df.iloc[2]   # Scenario C: Published 70% (~500-gun KTD benchmark)
+    rec_eo = scenarios_df.iloc[1]   # Scenario B: below 2,400 m
     ax_map.plot(661.15, 4777.52, marker="s", ms=8.5, mfc="#00b4d8", mec="#03045e", mew=1.3, zorder=14)
-    ax_map.annotate(f"Buffer Pond (~1,980 m)\n{int(rec_eo.recommended_reservoir_m3):,} m³ "
-                    f"(vs {int(rec_70.recommended_reservoir_m3):,} m³ in 70% plan)",
+    ax_map.annotate(f"Buffer Pond (~1,980 m)\n{int(rec_eo.recommended_reservoir_m3):,} m³",
                     (661.15, 4777.52), xytext=(10, -20), textcoords="offset points",
                     fontsize=7.1, fontweight="bold", color="#03045e", zorder=15,
                     path_effects=[pe.withStroke(linewidth=2.6, foreground="white")])
 
     ax_map.set_title(
-        f"EO Problem-Zone Snowmaking (<2,400 m Only): {int(rec_eo.total_snowmakers):,} Snowmakers\n"
-        f"({int(rec_eo.fan_guns)} Fan Guns + {int(rec_eo.snow_lances)} Lances across "
-        f"{rec_eo.equipped_km:.1f} km / {rec_eo.network_share_pct:.0f}% — vs {int(rec_70.total_snowmakers)} in 70% Plan)",
+        f"Option B, runs below 2,400 m: {int(rec_eo.total_snowmakers):,} snowmakers\n"
+        f"({int(rec_eo.fan_guns)} fan guns + {int(rec_eo.snow_lances)} lances across "
+        f"{rec_eo.equipped_km:.1f} km / {rec_eo.network_share_pct:.0f}% of the test runs)",
         fontsize=10.1, fontweight="bold"
     )
     ax_map.set_xlabel("UTM Zone 43N Easting (km)")
@@ -156,11 +154,11 @@ def figure_snowmaking(sized_df: pd.DataFrame, scenarios_df: pd.DataFrame,
         Line2D([], [], marker="o", color="w", markerfacecolor="#0077b6", markersize=6.0,
                label=f"Fixed Snow Lance ({int(rec_eo.snow_lances)} units, 78 m spacing)"),
         Line2D([], [], color="#1d70b8", lw=2.5,
-               label=f"Equipped problem segments <2,400 m ({rec_eo.equipped_km:.1f} km, {rec_eo.network_share_pct:.0f}%)"),
+               label=f"Segments below 2,400 m ({rec_eo.equipped_km:.1f} km, {rec_eo.network_share_pct:.0f}%)"),
         Line2D([], [], color="#6c757d", lw=1.7, ls="--",
-               label=f"Snow-sure alpine segments ≥2,400 m ({66.14 - rec_eo.equipped_km:.1f} km, 100% Mar snow)"),
+               label=f"Segments above 2,400 m ({66.14 - rec_eo.equipped_km:.1f} km)"),
         Line2D([], [], color="#b5381a", lw=1.3, ls="--",
-               label="2,400 m EO snowline cutoff (pipes stop here)"),
+               label="2,400 m contour"),
         Line2D([], [], marker="s", color="w", markerfacecolor="#00b4d8",
                markeredgecolor="#03045e", markersize=7.0, label="Mid-bench storage pond (~1,980 m)"),
     ]
@@ -186,18 +184,18 @@ def figure_snowmaking(sized_df: pd.DataFrame, scenarios_df: pd.DataFrame,
         fontsize=7.5
     )
     ax_piste.set_xlim(0, float(eq_df["total_snowmakers_equipped"].max()) * 1.32)
-    ax_piste.set_xlabel("Snowmakers installed on <2,400 m problem segment")
-    ax_piste.set_title("Per-Piste Snowmakers in EO Problem Zone (<2,400 m)",
+    ax_piste.set_xlabel("Snowmakers below 2,400 m")
+    ax_piste.set_title("Option B, run by run",
                        fontsize=9.9, fontweight="bold")
     ax_piste.grid(alpha=0.25, lw=0.5, axis="x")
     ax_piste.legend(fontsize=7.4, loc="lower right", framealpha=0.92)
 
     # ---- Panel C (bottom-right): EO Targeting vs Published 70% (~500-gun) Masterplan ----
     short_names = [
-        f"A: <2,200 m Core\n({scenarios_df.iloc[0].equipped_km:.0f} km, {scenarios_df.iloc[0].network_share_pct:.0f}%)",
-        f"B: EO <2,400 m\n({scenarios_df.iloc[1].equipped_km:.0f} km, {scenarios_df.iloc[1].network_share_pct:.0f}%)",
-        f"C: KTD 70% Plan\n({scenarios_df.iloc[2].equipped_km:.0f} km, {scenarios_df.iloc[2].network_share_pct:.0f}%)",
-        f"D: 100% Full\n({scenarios_df.iloc[3].equipped_km:.0f} km, 100%)",
+        f"A: below 2,200 m\n({scenarios_df.iloc[0].equipped_km:.0f} km, {scenarios_df.iloc[0].network_share_pct:.0f}%)",
+        f"B: below 2,400 m\n({scenarios_df.iloc[1].equipped_km:.0f} km, {scenarios_df.iloc[1].network_share_pct:.0f}%)",
+        f"C: about 70%\n({scenarios_df.iloc[2].equipped_km:.0f} km, {scenarios_df.iloc[2].network_share_pct:.0f}%)",
+        f"D: all runs\n({scenarios_df.iloc[3].equipped_km:.0f} km, 100%)",
     ]
     xs = np.arange(len(scenarios_df))
     w = 0.36
@@ -231,14 +229,14 @@ def figure_snowmaking(sized_df: pd.DataFrame, scenarios_df: pd.DataFrame,
     ax_econ2.set_ylabel("Turnkey CAPEX (USD Millions)", color="#b5381a")
     ax_econ.set_ylim(0, float(scenarios_df["total_snowmakers"].max()) * 1.34)
     ax_econ2.set_ylim(0, float(scenarios_df["capex_high_musd"].max()) * 1.34)
-    ax_econ.set_title("EO Problem-Zone Targeting (B) vs. Published 70% Plan (C)",
+    ax_econ.set_title("Four coverage options (model estimate)",
                       fontsize=9.9, fontweight="bold")
     ax_econ.grid(alpha=0.22, lw=0.5, axis="y")
 
     return viz.save(fig, "06_snowmaker_layout_and_economics.png", subtitle=(
         "Commercial resort spacing with snowcat spreading (78 m lance / 135 m fan gun, ~11 units/km — calibrated "
-        "to Shymbulak's ~40–45 guns and KTD's announced ~500-gun 70% plan) checked against worst-season 1 Nov–15 Dec "
-        "ERA5-Land wet-bulb capacity (35 cm base, 420 kg/m³, 10% loss, 75% duty). EO targeting equips strictly <2,400 m."))
+        "to the announced ~500 guns for 70% of runs) checked against worst-season 1 Nov–15 Dec "
+        "ERA5-Land wet-bulb capacity (35 cm base, 420 kg/m³, 10% loss, 75% duty). Runs are a test layout; costs are the author's assumptions."))
 
 
 def run(verbose: bool = True) -> dict:
@@ -275,7 +273,7 @@ def run(verbose: bool = True) -> dict:
     png = figure_snowmaking(sized_df, scenarios_df, pistes_gj, guns_gj, poly, props, dem, mask)
 
     if verbose:
-        print("=== PER-PISTE SNOWMAKER SIZING (EO <2,400 m PROBLEM ZONE) ===")
+        print("=== PER-PISTE SNOWMAKER SIZING (BELOW 2,400 m) ===")
         cols = ["piste_id", "difficulty", "tier", "length_km", "eo_equipped_km", "eo_equipped_area_ha",
                 "fan_guns_equipped", "snow_lances_equipped", "total_snowmakers_equipped",
                 "thermal_booster_fans", "base_water_m3", "preopen_capacity_margin_pct"]

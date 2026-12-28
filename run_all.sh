@@ -32,7 +32,7 @@ echo "== 3/5  Terrain-routed 66.1 km closed-loop ski lift & piste network =="
 python src/pipeline_pistes.py
 python src/pipeline_station_sun.py
 
-echo "== 4/5  EO-targeted snowmaker sizing (287 vs 557 positions) & CAPEX/OPEX economics =="
+echo "== 4/5  Snowmaking estimate for four coverage options =="
 python src/pipeline_snowmaking.py
 
 echo "== 5/5  Executing the 3 focused Jupyter notebooks =="

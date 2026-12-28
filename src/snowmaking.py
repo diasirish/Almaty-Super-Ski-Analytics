@@ -322,14 +322,14 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
         eo_active = b_eo24["km"] >= 0.10 and (b_eo24["fan"] + b_eo24["lan"]) > 0
         bot_m, top_m = float(r["bottom_elev_m"]), float(r["top_elev_m"])
         if not eo_active:
-            zone_tier = "Natural Snow (>2,400 m snow-sure)"
-            rationale = f"100% above 2,400 m ({int(bot_m)}-{int(top_m)} m); {r['natural_snow_span_days']:.0f} d natural snow"
+            zone_tier = "Above 2,400 m"
+            rationale = f"Whole run above 2,400 m ({int(bot_m)}-{int(top_m)} m); snow seen across {r['natural_snow_span_days']:.0f} days"
         elif top_m <= EO_PROBLEM_SNOWLINE_M + 30.0:
-            zone_tier = "EO Problem Zone: Full Run (<2,400 m)"
-            rationale = "Entire run sits in <2,400 m thaw/warm-winter deficit zone"
+            zone_tier = "Below 2,400 m, whole run"
+            rationale = "Whole run lies below 2,400 m"
         else:
-            zone_tier = "EO Problem Zone: Lower Segment Only (<2,400 m)"
-            rationale = f"Pipe stops at 2,400 m snowline ({b_eo24['km']:.2f} of {r['length_km']:.2f} km equipped)"
+            zone_tier = "Below 2,400 m, lower part"
+            rationale = f"Lower part below 2,400 m ({b_eo24['km']:.2f} of {r['length_km']:.2f} km equipped)"
 
         for g_idx, (pos_2d, k_name, z_g) in enumerate(eo_placements, start=1):
             gpt = line_utm.interpolate(pos_2d)
@@ -425,22 +425,22 @@ def build_economics_scenarios(sized_df: pd.DataFrame) -> pd.DataFrame:
     s_70 = sized_df[sized_df["equipped_in_70pct_blanket"]]
 
     specs = [
-        ("Scenario A — Acute Thaw Core Only (<2,200 m segments)",
+        ("Scenario A — Below 2,200 m",
          len(s_2200), float(s_2200["core2200_km"].sum()), float(s_2200["core2200_ha"].sum()),
          int(s_2200["core2200_fan"].sum()), int(s_2200["core2200_lan"].sum()),
          float(s_2200["core2200_base_w"].sum()), float(s_2200["core2200_mwh"].sum())),
 
-        ("Scenario B — EO Problem-Zone Target (<2,400 m segments, Recommended)",
+        ("Scenario B — Below 2,400 m",
          len(s_eo24), float(s_eo24["eo_equipped_km"].sum()), float(s_eo24["eo_equipped_area_ha"].sum()),
          int(s_eo24["fan_guns_equipped"].sum()), int(s_eo24["snow_lances_equipped"].sum()),
          float(s_eo24["base_water_m3"].sum()), float(s_eo24["season_energy_mwh"].sum())),
 
-        ("Scenario C — Published 70% Masterplan Blanket (~500-gun KTD Benchmark)",
+        ("Scenario C — About 70% of runs (spacing calibrated to ~500 announced guns)",
          len(s_70), float(s_70["length_km"].sum()), float(s_70["area_ha"].sum()),
          int(s_70["full_fan"].sum()), int(s_70["full_lan"].sum()),
          float(s_70["full_base_w"].sum()), float(s_70["full_mwh"].sum())),
 
-        ("Scenario D — 100% Full-Mountain Coverage (All 22 Pistes to 3,418 m)",
+        ("Scenario D — All runs",
          len(sized_df), float(sized_df["length_km"].sum()), float(sized_df["area_ha"].sum()),
          int(sized_df["full_fan"].sum()), int(sized_df["full_lan"].sum()),
          float(sized_df["full_base_w"].sum()), float(sized_df["full_mwh"].sum())),
