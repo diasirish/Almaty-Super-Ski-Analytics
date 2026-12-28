@@ -2,19 +2,20 @@
 
 Combines the terrain-routed piste corridors (`pistes.py`) with the 4-season
 Sentinel-2 snow record and 30,648-hour ERA5-Land wet-bulb temperature record
-to answer three engineering & economic questions:
-  1. Which slopes require artificial snowmaking (and why)?
-  2. How many snowmakers (fixed lances + fan guns) must be installed on each
-     slope, accounting for BOTH hydraulic/geometric spacing AND pre-opening
-     (1 Nov - 15 Dec) thermodynamic production capacity?
-  3. What water storage, electrical power, CAPEX, and seasonal OPEX does that
-     snowmaking system require under Almaty mountain conditions?
+to answer three engineering & economic questions calibrated to Almaty reality
+(Shymbulak's ~40-45 snow guns on its ~8 km main spine; Kazakh Tourism
+Development's announced ~500 snowmakers / ~65 fan guns for a blanket 70% plan):
+  1. Which exact slope segments actually suffer snow deficits (< 2,400 m EO
+     thaw/warm-winter line) versus holding 161-175+ days of natural snow?
+  2. How many snowmakers (fixed lances + fan guns, spaced for snowcat spreading)
+     are needed on those < 2,400 m problem segments versus a blanket 70% build,
+     checked against worst-season (1 Nov - 15 Dec) wet-bulb capacity?
+  3. How much CAPEX, OPEX, electricity, and winter creek water abstraction does
+     EO-targeted (< 2,400 m) snowmaking save compared to the blanket 70% plan?
 """
 from __future__ import annotations
 
-import json
 import math
-from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -25,18 +26,23 @@ import weather
 from config import CRS_UTM, CRS_WGS84, LAPSE_RATE_C_PER_KM, SEASONS
 
 # ---------------------------------------------------------------------------
-# Sourced engineering & economic parameters (carried as explicit constants/ranges)
+# Sourced engineering & economic parameters (calibrated to commercial resorts
+# with PistenBully snowcat spreading, Shymbulak ~40-45 guns, KTD ~500-gun plan)
 # ---------------------------------------------------------------------------
 
-# Hardware specifications representative of modern automated systems
-# (e.g., TechnoAlpin TL-series lances and TF10/TR10 tower fan guns).
-LANCE_SPACING_M = 32.0             # standard single-edge spacing along 30-35 m runs
-FAN_SPACING_M = 55.0               # standard spacing for wide/base/wind-exposed runs
+# Commercial spacing with snowcat push-spreading (~11-12 units/km average):
+# - Fixed snow lances (TechnoAlpin TL4/TL8 class): 78 m single-edge spacing
+# - Tower/mobile fan guns (TechnoAlpin TF10/TR10 class, 45-60 m throw): 135 m spacing
+LANCE_SPACING_M = 78.0
+FAN_SPACING_M = 135.0
 LANCE_POWER_KW = 4.0               # on-gun air/nucleator & control power
 FAN_POWER_KW = 22.0                # fan motor + onboard compressor + valve heating
 
+# EO-derived snowmaking elevation thresholds (from 4-season Sentinel-2 + ERA5 thaw audit)
+SEVERE_THAW_SNOWLINE_M = 2200.0    # acute lower-valley thaw zone (62-90 d warm-winter floor)
+EO_PROBLEM_SNOWLINE_M = 2400.0     # EO snowline: 100% March snow & 161-175+ d natural cover above
+
 # Piecewise linear water throughput (m3 water / hour) vs wet-bulb temperature (C).
-# Machine snow volume = water_m3 * (1 - WATER_LOSS_FRAC) * (1000 / SNOW_DENSITY_KG_M3).
 LANCE_TW_POINTS = np.array([-15.0, -10.0, -7.0, -4.0, -2.5, -2.49])
 LANCE_FLOW_M3_H = np.array([  6.0,   6.0,  4.5,  2.4,  1.2,  0.0])
 
@@ -44,33 +50,31 @@ FAN_TW_POINTS = np.array([-15.0, -10.0, -7.0, -4.0, -2.0, -1.99])
 FAN_FLOW_M3_H = np.array([ 20.0,  20.0, 14.5,  7.5,  3.2,  0.0])
 
 # Snowpack & operational targets
-BASE_DEPTH_M_DEFAULT = 0.35        # 35 cm compacted machine-snow base for opening
+BASE_DEPTH_M_DEFAULT = 0.35        # 35 cm compacted machine-snow base for Dec 15 opening
 BASE_DEPTH_SWEEP_M = (0.30, 0.35, 0.40)
 RESURFACE_FACTOR = 0.40            # seasonal top-up (+40% of base) for traffic & thaws
 SNOW_DENSITY_KG_M3 = 420.0         # compacted machine snow density (kg/m3)
 WATER_LOSS_FRAC = 0.10             # evaporation, sublimation & wind loss (10%, Hanzer et al.)
 OPERATIONAL_DUTY_FACTOR = 0.75     # fraction of cold wet-bulb hours utilized in practice
-PRE_OPENING_START_MD = (11, 1)     # 1 November start of base-building campaign
-PRE_OPENING_END_MD = (12, 15)      # 15 December target commercial opening
+PRE_OPENING_END_MD = (12, 15)      # 1 Nov - 15 Dec base-building campaign
 
 # Hydraulic pumping parameters
-RESERVOIR_ELEV_M = 1980.0          # assumed main buffer pond elevation on Kok Zhailau bench
+RESERVOIR_ELEV_M = 1980.0          # main buffer pond elevation on Kok Zhailau bench
 NOZZLE_PRESSURE_HEAD_M = 350.0     # ~35 bar operating line pressure at hydrants
 PUMP_EFFICIENCY = 0.78             # multi-stage centrifugal pump + VFD efficiency
 
 # Economic parameters (USD, Kazakhstan / international turnkey resort benchmarks)
-# Electricity: Almaty commercial/industrial tariff ~35-45 KZT/kWh (~$0.07-$0.09/kWh)
-ELEC_TARIFF_USD_KWH = (0.065, 0.080, 0.095)    # (low, base, high)
-WATER_SUPPLY_USD_M3 = (0.15, 0.30, 0.50)       # raw water abstraction, treatment & intake
+ELEC_TARIFF_USD_KWH = (0.065, 0.080, 0.095)    # Almaty industrial tariff (~35-45 KZT/kWh)
+WATER_SUPPLY_USD_M3 = (0.15, 0.30, 0.50)       # raw water intake, filtration & pumping prep
 MAINT_LABOR_PER_GUN_SEASON_USD = 650.0         # seasonal nozzle/filter service & snowmaking crew
 
 # Turnkey CAPEX unit ranges (USD): (low, base, high)
-CAPEX_FAN_GUN_USD = (38_000, 43_000, 48_000)          # automated tower fan gun + hydrant
-CAPEX_LANCE_USD = (12_000, 14_500, 17_000)            # automated snow lance + hydrant
-CAPEX_PIPE_TRENCH_PER_KM_USD = (165_000, 205_000, 245_000)  # ductile iron water/air/power line
-CAPEX_PUMP_STATION_PER_M3H_USD = (3_200, 3_900, 4_600)      # pump house, cooling towers, SCADA
-CAPEX_RESERVOIR_PER_M3_USD = (24.0, 32.0, 40.0)             # lined high-altitude storage pond
-RESERVOIR_BUFFER_SHARE = 0.45                               # pond stores 45% of base-campaign water
+CAPEX_FAN_GUN_USD = (38_000, 43_000, 48_000)                 # automated tower fan gun + hydrant
+CAPEX_LANCE_USD = (12_000, 14_500, 17_000)                   # automated snow lance + hydrant
+CAPEX_PIPE_TRENCH_PER_KM_USD = (165_000, 205_000, 245_000)   # ductile iron water/air/power line
+CAPEX_PUMP_STATION_PER_M3H_USD = (3_200, 3_900, 4_600)       # pump house, cooling towers, SCADA
+CAPEX_RESERVOIR_PER_M3_USD = (24.0, 32.0, 40.0)              # lined high-altitude storage pond
+RESERVOIR_BUFFER_SHARE = 0.45                                # pond stores 45% of base-campaign water
 
 
 def gun_water_flow_m3h(tw_c: np.ndarray, kind: str) -> np.ndarray:
@@ -78,7 +82,7 @@ def gun_water_flow_m3h(tw_c: np.ndarray, kind: str) -> np.ndarray:
     tw = np.asarray(tw_c, dtype="float64")
     if kind == "fan":
         return np.interp(tw, FAN_TW_POINTS, FAN_FLOW_M3_H)
-    elif kind == "lance":
+    if kind == "lance":
         return np.interp(tw, LANCE_TW_POINTS, LANCE_FLOW_M3_H)
     raise ValueError(f"Unknown snowmaker kind: {kind}")
 
@@ -93,7 +97,6 @@ def pumping_kwh_per_m3(target_elev_m: float, reservoir_elev_m: float = RESERVOIR
     """Electrical energy (kWh) to pressurize and lift 1 m3 of water to `target_elev_m`."""
     static_lift_m = max(0.0, target_elev_m - reservoir_elev_m)
     total_head_m = NOZZLE_PRESSURE_HEAD_M + static_lift_m
-    # E = rho * g * H / (3.6e6 * eta)
     return (1000.0 * 9.80665 * total_head_m) / (3.6e6 * PUMP_EFFICIENCY)
 
 
@@ -106,7 +109,6 @@ def pre_opening_capacity_per_gun(hourly: pd.DataFrame, cell_m: float,
     in_win = (mo == 11) | ((mo == 12) & (dy <= PRE_OPENING_END_MD[1]))
     sub = df[in_win].copy()
 
-    # Assign winter season
     seasons = []
     for ts in sub["time"]:
         d_iso = ts.date().isoformat()
@@ -147,48 +149,79 @@ def pre_opening_capacity_per_gun(hourly: pd.DataFrame, cell_m: float,
     }
 
 
-def classify_snowmaking_tier(row: pd.Series) -> tuple[str, bool, str]:
-    """Assign each piste to a snowmaking priority tier anchored to EO snow persistence.
-
-    Tier 1 - Base & Beginner Critical: all Green runs + runs terminating <= 1,950 m.
-    Tier 2 - Mid-Mountain Core Cruisers: main Blue/Red cruisers connecting Three Brothers
-             and the lower Kumbel basin into the main network (~70% masterplan target).
-    Tier 3 - High-Alpine Natural Reserve: high-altitude (>2,360 m) runs & expert chutes
-             where 4-season Sentinel-2 shows >=167-day natural snow cover.
-    """
+def in_published_70pct_blanket(row: pd.Series) -> bool:
+    """Whether a full piste is included in the operator's blanket ~70% snowmaking envelope."""
     pid = row["piste_id"]
     diff = row["difficulty"]
     bot = float(row["bottom_elev_m"])
-    span = float(row["natural_snow_span_days"] or 0.0)
-
-    if diff == "green" or bot <= 1950.0:
-        if diff == "black":
-            # K2 drops to 1,940 m north gorge; expert steep chute kept natural in 70% plan
-            return ("Tier 3: High-Alpine / Steep Natural", False,
-                    "Steep north-aspect expert wall; kept natural outside 70% core")
-        return ("Tier 1: Base & Beginner Critical", True,
-                "Low elevation (<1,950 m) or beginner bench; high thaw exposure")
-
-    if diff in ("blue", "red") and (bot < 2370.0 or pid == "B7"):
-        if pid in ("R5", "B6"):
-            return ("Tier 3: High-Alpine / Steep Natural", False,
-                    f"High alpine ({int(bot)}-{int(row['top_elev_m'])} m); {span:.0f} d natural snow")
-        return ("Tier 2: Core Mid-Mountain Cruiser", True,
-                "Primary commercial cruiser guaranteeing Dec 15 upper-lower connectivity")
-
-    return ("Tier 3: High-Alpine / Steep Natural", False,
-            f"High alpine / expert ({int(bot)}-{int(row['top_elev_m'])} m); {span:.0f} d natural snow")
+    if diff == "black":
+        return False
+    if diff in ("green", "blue"):
+        return True
+    return bot <= 2360.0 or pid in ("R1", "R2", "R3")
 
 
 def fan_share_for_segment(elev_m: float, width_m: float, difficulty: str) -> float:
-    """Fraction of segment length covered by fan guns vs fixed snow lances."""
+    """Fraction of segment length covered by fan guns vs fixed snow lances.
+
+    Calibrated to commercial resort ratios (e.g. KTD's ~65-80 fan guns out of ~500
+    total snowmakers: fan guns concentrated at warmer <2,000 m base aprons and
+    wide merge zones; lances along the bulk of continuous runs).
+    """
     if elev_m < 2000.0:
-        return 0.60   # warmer base zone: marginal wet-bulb advantage of fan nucleators
-    if elev_m > 2650.0:
-        return 0.55   # exposed upper ridges: wind-throw control
-    if width_m >= 40.0 or difficulty == "blue":
-        return 0.40   # wide 40 m cruisers: fan guns at broad pitches + lances on straightaways
-    return 0.25       # 35 m sheltered slopes: lance-dominated
+        return 0.38   # warmer lower valley & base aprons: marginal wet-bulb fan advantage
+    if elev_m < 2400.0:
+        return 0.24 if (width_m >= 40.0 or difficulty == "green") else 0.18
+    return 0.20       # high-alpine ridges (only active in blanket 70%/100% scenarios)
+
+
+def _empty_bucket() -> dict:
+    return {
+        "km": 0.0, "ha": 0.0,
+        "fan_geom": 0.0, "lan_geom": 0.0,
+        "fan": 0, "lan": 0, "boost": 0,
+        "base_w": 0.0, "cap_worst": 0.0,
+        "pump_kwh": 0.0, "gun_kwh": 0.0,
+    }
+
+
+def _accumulate_segment(b: dict, seg_len_3d: float, width_m: float, z_seg: float,
+                        difficulty: str, w_per_ha_base: float, cap: dict) -> tuple[int, int]:
+    """Add one ~100 m piste segment into bucket `b` and return `(nf_seg, nl_seg)`."""
+    seg_ha = (seg_len_3d * width_m) / 1e4
+    seg_w = seg_ha * w_per_ha_base
+    f_share = fan_share_for_segment(z_seg, width_m, difficulty)
+    b["km"] += seg_len_3d / 1000.0
+    b["ha"] += seg_ha
+    b["base_w"] += seg_w
+    b["fan_geom"] += (seg_len_3d * f_share) / FAN_SPACING_M
+    b["lan_geom"] += (seg_len_3d * (1.0 - f_share)) / LANCE_SPACING_M
+
+    nf_seg = max(0, int(round(b["fan_geom"])) - (b["fan"] - b["boost"]))
+    nl_seg = max(0, int(round(b["lan_geom"])) - b["lan"])
+
+    prod_worst = nf_seg * cap["fan_m3_worst"] + nl_seg * cap["lance_m3_worst"]
+    if prod_worst < seg_w and cap["fan_m3_worst"] > 0 and (nf_seg + nl_seg) > 0:
+        extra = int(math.ceil((seg_w - prod_worst) / cap["fan_m3_worst"]))
+        nf_seg += extra
+        b["boost"] += extra
+        prod_worst += extra * cap["fan_m3_worst"]
+
+    prod_mean = nf_seg * cap["fan_m3_mean"] + nl_seg * cap["lance_m3_mean"]
+    b["fan"] += nf_seg
+    b["lan"] += nl_seg
+    b["cap_worst"] += prod_worst
+    b["pump_kwh"] += seg_w * pumping_kwh_per_m3(z_seg)
+    util = min(1.0, seg_w / max(prod_mean, 1.0)) if prod_mean > 0 else 0.0
+    b["gun_kwh"] += (nf_seg * cap["fan_run_h_mean"] * FAN_POWER_KW
+                     + nl_seg * cap["lance_run_h_mean"] * LANCE_POWER_KW) * util
+    return nf_seg, nl_seg
+
+
+def _finalize_bucket(b: dict) -> None:
+    """Guarantee at least 1 snowmaker if the bucket has non-trivial equipped length (>=150 m)."""
+    if b["km"] >= 0.15 and (b["fan"] + b["lan"]) == 0:
+        b["lan"] = 1
 
 
 def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
@@ -196,12 +229,11 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
                           dem: np.ndarray, grid,
                           base_depth_m: float = BASE_DEPTH_M_DEFAULT,
                           offset_c: float = 0.0) -> tuple[pd.DataFrame, dict]:
-    """Compute exact fan-gun & lance counts, spatial points, water, and power per piste."""
+    """Compute segment-level (<2,200 m, <2,400 m EO target, 70% blanket, 100%) snowmaker counts."""
     tr_to_utm = Transformer.from_crs(CRS_WGS84, CRS_UTM, always_xy=True)
     tr_to_wgs = Transformer.from_crs(CRS_UTM, CRS_WGS84, always_xy=True)
 
-    # Pre-cache wet-bulb gun capacities at 50 m elevation steps for speed and exactness
-    elev_bins = np.arange(1750.0, 3350.0, 50.0)
+    elev_bins = np.arange(1750.0, 3450.0, 50.0)
     cap_cache = {float(e): pre_opening_capacity_per_gun(hourly, cell_m, float(e), offset_c=offset_c)
                  for e in elev_bins}
 
@@ -217,7 +249,7 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
 
     for _, r in pistes_df.iterrows():
         pid = r["piste_id"]
-        tier, equipped_70pct, rationale = classify_snowmaking_tier(r)
+        in_70 = in_published_70pct_blanket(r)
         feat = feat_by_id[pid]
         coords_wgs = np.asarray(feat["geometry"]["coordinates"])
         xs, ys = tr_to_utm.transform(coords_wgs[:, 0], coords_wgs[:, 1])
@@ -227,22 +259,15 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
         scale_3d = L_3d / max(L_2d, 1.0)
         width_m = float(r["width_m"])
 
-        # Discretize piste into ~200 m sub-segments to account for elevation change along run
-        n_seg = max(1, int(round(L_3d / 200.0)))
+        # ~100 m sub-segments so the 2,400 m EO snowline cutoff is spatially exact
+        n_seg = max(1, int(round(L_3d / 100.0)))
         s_edges_2d = np.linspace(0.0, L_2d, n_seg + 1)
 
-        fan_geom_total = 0.0
-        lan_geom_total = 0.0
-        fan_final_total = 0
-        lan_final_total = 0
-        thermal_boost_fans = 0
-        cap_worst_m3 = 0.0
-        cap_mean_m3 = 0.0
+        b_2200 = _empty_bucket()
+        b_eo24 = _empty_bucket()
+        b_full = _empty_bucket()
         tw4_worst_list = []
-        pumping_kwh_base = 0.0
-        gun_elec_kwh_base = 0.0
-
-        seg_placements: list[tuple[float, str, float]] = []  # (dist_2d, kind, elev_m)
+        eo_placements: list[tuple[float, str, float]] = []
 
         for i in range(n_seg):
             s0, s1 = float(s_edges_2d[i]), float(s_edges_2d[i + 1])
@@ -251,129 +276,134 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
             cc = int(np.clip((pt.x - grid.xmin) / grid.res, 0, grid.width - 1))
             rr = int(np.clip((grid.ymax - pt.y) / grid.res, 0, grid.height - 1))
             z_seg = float(dem[rr, cc])
-
             seg_len_3d = (s1 - s0) * scale_3d
-            seg_ha = (seg_len_3d * width_m) / 1e4
-            seg_water_need = seg_ha * w_per_ha_base
-
-            f_share = fan_share_for_segment(z_seg, width_m, r["difficulty"])
-            nf_f = (seg_len_3d * f_share) / FAN_SPACING_M
-            nl_f = (seg_len_3d * (1.0 - f_share)) / LANCE_SPACING_M
-            fan_geom_total += nf_f
-            lan_geom_total += nl_f
-
             cap = _lookup_cap(z_seg)
             tw4_worst_list.append(cap["tw_below_4_h_worst"])
 
-            # Integer guns for this sub-segment using error-diffusion rounding across segments
-            nf_target = int(round(fan_geom_total)) - (fan_final_total - thermal_boost_fans)
-            nl_target = int(round(lan_geom_total)) - lan_final_total
-            nf_seg = max(0, nf_target)
-            nl_seg = max(0, nl_target)
-            if nf_seg + nl_seg == 0:
-                nl_seg = 1
+            _accumulate_segment(b_full, seg_len_3d, width_m, z_seg, r["difficulty"], w_per_ha_base, cap)
+            if z_seg < SEVERE_THAW_SNOWLINE_M:
+                _accumulate_segment(b_2200, seg_len_3d, width_m, z_seg, r["difficulty"], w_per_ha_base, cap)
+            if z_seg < EO_PROBLEM_SNOWLINE_M:
+                nf_eo, nl_eo = _accumulate_segment(
+                    b_eo24, seg_len_3d, width_m, z_seg, r["difficulty"], w_per_ha_base, cap
+                )
+                n_tot_seg = nf_eo + nl_eo
+                if n_tot_seg > 0:
+                    kinds = (["fan_gun"] * nf_eo) + (["snow_lance"] * nl_eo)
+                    if nf_eo > 0 and nl_eo > 0:
+                        kinds = []
+                        f_rem, l_rem = nf_eo, nl_eo
+                        for k_idx in range(n_tot_seg):
+                            if f_rem > 0 and (l_rem == 0 or (k_idx * nf_eo) // n_tot_seg < (nf_eo - f_rem + 1)):
+                                kinds.append("fan_gun")
+                                f_rem -= 1
+                            else:
+                                kinds.append("snow_lance")
+                                l_rem -= 1
+                    positions = np.linspace(s0 + 0.5 * (s1 - s0) / n_tot_seg,
+                                            s1 - 0.5 * (s1 - s0) / n_tot_seg, n_tot_seg)
+                    for pos_2d, k_name in zip(positions, kinds):
+                        eo_placements.append((float(pos_2d), k_name, round(z_seg, 0)))
 
-            # Thermal capacity check against WORST of 4 historical pre-opening windows (1 Nov-15 Dec)
-            prod_worst = nf_seg * cap["fan_m3_worst"] + nl_seg * cap["lance_m3_worst"]
-            extra_fans = 0
-            if prod_worst < seg_water_need and cap["fan_m3_worst"] > 0:
-                deficit = seg_water_need - prod_worst
-                extra_fans = int(math.ceil(deficit / cap["fan_m3_worst"]))
-                nf_seg += extra_fans
-                thermal_boost_fans += extra_fans
-                prod_worst += extra_fans * cap["fan_m3_worst"]
+        for b in (b_2200, b_eo24, b_full):
+            _finalize_bucket(b)
 
-            prod_mean = nf_seg * cap["fan_m3_mean"] + nl_seg * cap["lance_m3_mean"]
-            cap_worst_m3 += prod_worst
-            cap_mean_m3 += prod_mean
-            fan_final_total += nf_seg
-            lan_final_total += nl_seg
+        # Finalize worst-season thermal capacity check at the piste-zone level as well
+        if b_eo24["km"] > 0:
+            cap_bot = _lookup_cap(float(r["bottom_elev_m"]))
+            tot_prod_w = b_eo24["fan"] * cap_bot["fan_m3_worst"] + b_eo24["lan"] * cap_bot["lance_m3_worst"]
+            if tot_prod_w < b_eo24["base_w"] and cap_bot["fan_m3_worst"] > 0:
+                extra = int(math.ceil((b_eo24["base_w"] - tot_prod_w) / cap_bot["fan_m3_worst"]))
+                b_eo24["fan"] += extra
+                b_eo24["boost"] += extra
+                tot_prod_w += extra * cap_bot["fan_m3_worst"]
+            b_eo24["cap_worst"] = max(b_eo24["cap_worst"], tot_prod_w)
 
-            # Energy for base-building water on this segment
-            pumping_kwh_base += seg_water_need * pumping_kwh_per_m3(z_seg)
-            # Runtime hours needed to deliver seg_water_need in mean season
-            util_ratio = min(1.0, seg_water_need / max(prod_mean, 1.0))
-            fan_h = nf_seg * cap["fan_run_h_mean"] * util_ratio
-            lan_h = nl_seg * cap["lance_run_h_mean"] * util_ratio
-            gun_elec_kwh_base += fan_h * FAN_POWER_KW + lan_h * LANCE_POWER_KW
+        eo_active = b_eo24["km"] >= 0.10 and (b_eo24["fan"] + b_eo24["lan"]) > 0
+        bot_m, top_m = float(r["bottom_elev_m"]), float(r["top_elev_m"])
+        if not eo_active:
+            zone_tier = "Natural Snow (>2,400 m snow-sure)"
+            rationale = f"100% above 2,400 m ({int(bot_m)}-{int(top_m)} m); {r['natural_snow_span_days']:.0f} d natural snow"
+        elif top_m <= EO_PROBLEM_SNOWLINE_M + 30.0:
+            zone_tier = "EO Problem Zone: Full Run (<2,400 m)"
+            rationale = "Entire run sits in <2,400 m thaw/warm-winter deficit zone"
+        else:
+            zone_tier = "EO Problem Zone: Lower Segment Only (<2,400 m)"
+            rationale = f"Pipe stops at 2,400 m snowline ({b_eo24['km']:.2f} of {r['length_km']:.2f} km equipped)"
 
-            # Record spatial positions along segment for QGIS layer (if equipped in 70% plan)
-            n_tot_seg = nf_seg + nl_seg
-            if equipped_70pct and n_tot_seg > 0:
-                # Interleave fan guns and lances evenly along [s0, s1]
-                kinds = (["fan_gun"] * nf_seg) + (["snow_lance"] * nl_seg)
-                if nf_seg > 0 and nl_seg > 0:
-                    # Spread fan guns evenly among lances
-                    kinds = []
-                    f_rem, l_rem = nf_seg, nl_seg
-                    for k_idx in range(n_tot_seg):
-                        if f_rem > 0 and (l_rem == 0 or (k_idx * nf_seg) // n_tot_seg < (nf_seg - f_rem + 1)):
-                            kinds.append("fan_gun")
-                            f_rem -= 1
-                        else:
-                            kinds.append("snow_lance")
-                            l_rem -= 1
-                positions = np.linspace(s0 + 0.5 * (s1 - s0) / n_tot_seg,
-                                        s1 - 0.5 * (s1 - s0) / n_tot_seg, n_tot_seg)
-                for pos_2d, k_name in zip(positions, kinds):
-                    seg_placements.append((float(pos_2d), k_name, round(z_seg, 0)))
+        for g_idx, (pos_2d, k_name, z_g) in enumerate(eo_placements, start=1):
+            gpt = line_utm.interpolate(pos_2d)
+            glon, glat = tr_to_wgs.transform(gpt.x, gpt.y)
+            gun_features.append({
+                "type": "Feature",
+                "properties": {
+                    "gun_id": f"{pid}-{g_idx:03d}",
+                    "piste_id": pid,
+                    "piste_name": r["name"],
+                    "sector": r["sector"],
+                    "difficulty": r["difficulty"],
+                    "snowmaker_type": k_name,
+                    "elevation_m": z_g,
+                    "tier": zone_tier,
+                },
+                "geometry": mapping(Point(glon, glat)),
+            })
 
-        base_water_m3 = float(r["area_ha"]) * w_per_ha_base
-        season_water_m3 = base_water_m3 * (1.0 + RESURFACE_FACTOR)
-        season_snow_m3 = season_water_m3 * (1.0 - WATER_LOSS_FRAC) * (1000.0 / SNOW_DENSITY_KG_M3)
-        season_energy_mwh = ((pumping_kwh_base + gun_elec_kwh_base) * (1.0 + RESURFACE_FACTOR)) / 1000.0
-        connected_gun_kw = fan_final_total * FAN_POWER_KW + lan_final_total * LANCE_POWER_KW
+        def _seas_mwh(b: dict) -> float:
+            return ((b["pump_kwh"] + b["gun_kwh"]) * (1.0 + RESURFACE_FACTOR)) / 1000.0
 
-        if equipped_70pct:
-            for g_idx, (pos_2d, k_name, z_g) in enumerate(seg_placements, start=1):
-                gpt = line_utm.interpolate(pos_2d)
-                glon, glat = tr_to_wgs.transform(gpt.x, gpt.y)
-                gun_features.append({
-                    "type": "Feature",
-                    "properties": {
-                        "gun_id": f"{pid}-{g_idx:03d}",
-                        "piste_id": pid,
-                        "piste_name": r["name"],
-                        "sector": r["sector"],
-                        "difficulty": r["difficulty"],
-                        "snowmaker_type": k_name,
-                        "elevation_m": z_g,
-                        "tier": tier,
-                    },
-                    "geometry": mapping(Point(glon, glat)),
-                })
+        eo_base_w = b_eo24["base_w"]
+        eo_seas_w = eo_base_w * (1.0 + RESURFACE_FACTOR)
+        eo_seas_snow = eo_seas_w * (1.0 - WATER_LOSS_FRAC) * (1000.0 / SNOW_DENSITY_KG_M3)
+        eo_tot_guns = b_eo24["fan"] + b_eo24["lan"]
+
+        full_base_w = b_full["base_w"]
+        full_seas_w = full_base_w * (1.0 + RESURFACE_FACTOR)
 
         rows.append({
             "piste_id": pid,
             "name": r["name"],
             "sector": r["sector"],
             "difficulty": r["difficulty"],
-            "tier": tier,
-            "equipped_in_70pct_plan": equipped_70pct,
+            "tier": zone_tier,
+            "equipped_in_eo_plan": eo_active,
+            "equipped_in_70pct_blanket": in_70,
             "rationale": rationale,
             "length_km": r["length_km"],
+            "eo_equipped_km": round(b_eo24["km"], 2),
             "width_m": width_m,
             "area_ha": r["area_ha"],
+            "eo_equipped_area_ha": round(b_eo24["ha"], 2),
             "bottom_elev_m": r["bottom_elev_m"],
             "top_elev_m": r["top_elev_m"],
             "march_snow_freq": r["march_snow_freq"],
             "natural_snow_span_days": r["natural_snow_span_days"],
             "preopen_tw_below_4C_h_worst": int(min(tw4_worst_list)),
-            "fan_guns_full": fan_final_total,
-            "snow_lances_full": lan_final_total,
-            "total_snowmakers_full": fan_final_total + lan_final_total,
-            "thermal_booster_fans": thermal_boost_fans,
-            "fan_guns_equipped": fan_final_total if equipped_70pct else 0,
-            "snow_lances_equipped": lan_final_total if equipped_70pct else 0,
-            "total_snowmakers_equipped": (fan_final_total + lan_final_total) if equipped_70pct else 0,
-            "snowmakers_per_km": round((fan_final_total + lan_final_total) / max(float(r["length_km"]), 0.1), 1),
-            "base_water_m3": round(base_water_m3, 0),
-            "preopen_worst_capacity_m3": round(cap_worst_m3, 0),
-            "preopen_capacity_margin_pct": round(100.0 * (cap_worst_m3 / max(base_water_m3, 1.0) - 1.0), 1),
-            "season_water_m3": round(season_water_m3, 0),
-            "season_machine_snow_m3": round(season_snow_m3, 0),
-            "season_energy_mwh": round(season_energy_mwh, 1),
-            "connected_gun_power_kw": round(connected_gun_kw, 0),
+            # EO <2,400 m targeted counts (recommended)
+            "fan_guns_equipped": b_eo24["fan"],
+            "snow_lances_equipped": b_eo24["lan"],
+            "total_snowmakers_equipped": eo_tot_guns,
+            "thermal_booster_fans": b_eo24["boost"],
+            "snowmakers_per_equipped_km": round(eo_tot_guns / max(b_eo24["km"], 0.1), 1) if eo_active else 0.0,
+            "base_water_m3": round(eo_base_w, 0),
+            "preopen_worst_capacity_m3": round(b_eo24["cap_worst"], 0),
+            "preopen_capacity_margin_pct": round(100.0 * (b_eo24["cap_worst"] / max(eo_base_w, 1.0) - 1.0), 1) if eo_active else 0.0,
+            "season_water_m3": round(eo_seas_w, 0),
+            "season_machine_snow_m3": round(eo_seas_snow, 0),
+            "season_energy_mwh": round(_seas_mwh(b_eo24), 1),
+            "connected_gun_power_kw": round(b_eo24["fan"] * FAN_POWER_KW + b_eo24["lan"] * LANCE_POWER_KW, 0),
+            # Severe <2,200 m core & Full-piste columns for scenario comparison
+            "core2200_km": round(b_2200["km"], 2),
+            "core2200_ha": round(b_2200["ha"], 2),
+            "core2200_fan": b_2200["fan"],
+            "core2200_lan": b_2200["lan"],
+            "core2200_base_w": round(b_2200["base_w"], 0),
+            "core2200_mwh": round(_seas_mwh(b_2200), 1),
+            "full_fan": b_full["fan"],
+            "full_lan": b_full["lan"],
+            "full_base_w": round(full_base_w, 0),
+            "full_seas_w": round(full_seas_w, 0),
+            "full_mwh": round(_seas_mwh(b_full), 1),
         })
 
     df = pd.DataFrame(rows)
@@ -387,48 +417,51 @@ def size_piste_snowmakers(pistes_df: pd.DataFrame, pistes_gj: dict,
 
 
 def build_economics_scenarios(sized_df: pd.DataFrame) -> pd.DataFrame:
-    """Compare three investment envelopes: Tier 1 Minimum, 70% Masterplan Target, and 100% Full."""
+    """Compare EO problem-zone targeting (<2,200 m & <2,400 m) against the blanket 70% (~500-gun) & 100% plans."""
     tot_km = float(sized_df["length_km"].sum())
-    scenarios = [
-        ("Scenario A — Minimum Base & Beginner Opening (Tier 1)",
-         sized_df[sized_df["tier"].str.startswith("Tier 1")], False),
-        ("Scenario B1 — 70% Target, Staged Mobile-Fan Fleet (Tiers 1 + 2)",
-         sized_df[sized_df["equipped_in_70pct_plan"]], True),
-        ("Scenario B2 — 70% Target, Full Automated Fixed Fleet (Tiers 1 + 2)",
-         sized_df[sized_df["equipped_in_70pct_plan"]], False),
-        ("Scenario C — 100% Full-Mountain Coverage (Tiers 1 + 2 + 3)",
-         sized_df, False),
-    ]
-    rows = []
-    for label, sub, staged_mobile in scenarios:
-        km = float(sub["length_km"].sum())
-        ha = float(sub["area_ha"].sum())
-        n_fan_hydrants = int(sub["fan_guns_full"].sum())
-        # Staged mobile option: install all fan hydrants/pits (~$6k each), buy 50% mobile fan guns
-        n_fan = int(math.ceil(0.50 * n_fan_hydrants)) if staged_mobile else n_fan_hydrants
-        extra_hydrants = n_fan_hydrants - n_fan
-        n_lan = int(sub["snow_lances_full"].sum())
-        n_tot = n_fan + n_lan
-        n_positions = n_fan_hydrants + n_lan
-        base_w = float(sub["base_water_m3"].sum())
-        seas_w = float(sub["season_water_m3"].sum())
-        seas_snow = float(sub["season_machine_snow_m3"].sum())
-        seas_mwh = float(sub["season_energy_mwh"].sum())
 
-        # Simultaneous fleet water rate at Tw = -6 C (fan ~12.2 m3/h, lance ~3.8 m3/h)
-        fleet_flow_m6 = n_fan * float(gun_water_flow_m3h(-6.0, "fan")) + n_lan * float(gun_water_flow_m3h(-6.0, "lance"))
+    s_2200 = sized_df[sized_df["core2200_km"] >= 0.10]
+    s_eo24 = sized_df[sized_df["equipped_in_eo_plan"]]
+    s_70 = sized_df[sized_df["equipped_in_70pct_blanket"]]
+
+    specs = [
+        ("Scenario A — Acute Thaw Core Only (<2,200 m segments)",
+         len(s_2200), float(s_2200["core2200_km"].sum()), float(s_2200["core2200_ha"].sum()),
+         int(s_2200["core2200_fan"].sum()), int(s_2200["core2200_lan"].sum()),
+         float(s_2200["core2200_base_w"].sum()), float(s_2200["core2200_mwh"].sum())),
+
+        ("Scenario B — EO Problem-Zone Target (<2,400 m segments, Recommended)",
+         len(s_eo24), float(s_eo24["eo_equipped_km"].sum()), float(s_eo24["eo_equipped_area_ha"].sum()),
+         int(s_eo24["fan_guns_equipped"].sum()), int(s_eo24["snow_lances_equipped"].sum()),
+         float(s_eo24["base_water_m3"].sum()), float(s_eo24["season_energy_mwh"].sum())),
+
+        ("Scenario C — Published 70% Masterplan Blanket (~500-gun KTD Benchmark)",
+         len(s_70), float(s_70["length_km"].sum()), float(s_70["area_ha"].sum()),
+         int(s_70["full_fan"].sum()), int(s_70["full_lan"].sum()),
+         float(s_70["full_base_w"].sum()), float(s_70["full_mwh"].sum())),
+
+        ("Scenario D — 100% Full-Mountain Coverage (All 22 Pistes to 3,418 m)",
+         len(sized_df), float(sized_df["length_km"].sum()), float(sized_df["area_ha"].sum()),
+         int(sized_df["full_fan"].sum()), int(sized_df["full_lan"].sum()),
+         float(sized_df["full_base_w"].sum()), float(sized_df["full_mwh"].sum())),
+    ]
+
+    rows = []
+    for label, n_pistes, km, ha, n_fan, n_lan, base_w, seas_mwh in specs:
+        n_tot = n_fan + n_lan
+        seas_w = base_w * (1.0 + RESURFACE_FACTOR)
+        seas_snow = seas_w * (1.0 - WATER_LOSS_FRAC) * (1000.0 / SNOW_DENSITY_KG_M3)
+
+        fleet_flow_m6 = (n_fan * float(gun_water_flow_m3h(-6.0, "fan"))
+                         + n_lan * float(gun_water_flow_m3h(-6.0, "lance")))
         blitz_hours_m6 = round(base_w / max(fleet_flow_m6, 1.0), 0)
 
-        # Reservoir sized to 45% of base-campaign water (assuming creek recharge over 45 days)
         pond_m3 = round(base_w * RESERVOIR_BUFFER_SHARE, -2)
-        # Peak pumping throughput: sized for ~140-180 h campaign
-        peak_pump_m3h = round(base_w / (200.0 if staged_mobile else 140.0), 0)
+        peak_pump_m3h = round(base_w / 140.0, 0)
 
         capex_vals = []
-        for idx in range(3):  # low, base, high
-            # Mobile fan gun costs ~15% less than tower-mounted gun; extra hydrant pit ~$6k
-            fan_unit = CAPEX_FAN_GUN_USD[idx] * (0.86 if staged_mobile else 1.0)
-            c_guns = n_fan * fan_unit + extra_hydrants * 6_000 + n_lan * CAPEX_LANCE_USD[idx]
+        for idx in range(3):
+            c_guns = n_fan * CAPEX_FAN_GUN_USD[idx] + n_lan * CAPEX_LANCE_USD[idx]
             c_pipe = km * CAPEX_PIPE_TRENCH_PER_KM_USD[idx]
             c_pump = peak_pump_m3h * CAPEX_PUMP_STATION_PER_M3H_USD[idx]
             c_pond = pond_m3 * CAPEX_RESERVOIR_PER_M3_USD[idx]
@@ -439,18 +472,15 @@ def build_economics_scenarios(sized_df: pd.DataFrame) -> pd.DataFrame:
         for idx in range(3):
             o_elec = seas_mwh * 1000.0 * ELEC_TARIFF_USD_KWH[idx]
             o_wat = seas_w * WATER_SUPPLY_USD_M3[idx]
-            # Mobile rotation requires slightly more crew hours per gun (+20%)
-            crew_mult = 1.20 if staged_mobile else 1.0
-            o_maint = n_tot * MAINT_LABOR_PER_GUN_SEASON_USD * crew_mult * (0.85 + 0.15 * idx)
+            o_maint = n_tot * MAINT_LABOR_PER_GUN_SEASON_USD * (0.85 + 0.15 * idx)
             opex_vals.append((o_elec + o_wat + o_maint) / 1e3)
 
         rows.append({
             "scenario": label,
-            "pistes_equipped": int(len(sub)),
+            "pistes_touched": int(n_pistes),
             "equipped_km": round(km, 2),
             "network_share_pct": round(100.0 * km / tot_km, 1),
             "equipped_area_ha": round(ha, 1),
-            "hydrant_positions": n_positions,
             "fan_guns": n_fan,
             "snow_lances": n_lan,
             "total_snowmakers": n_tot,
@@ -476,17 +506,17 @@ def build_economics_scenarios(sized_df: pd.DataFrame) -> pd.DataFrame:
 def build_sensitivity_sweep(pistes_df: pd.DataFrame, pistes_gj: dict,
                             hourly: pd.DataFrame, cell_m: float,
                             dem: np.ndarray, grid) -> pd.DataFrame:
-    """Sweep snowmaker counts & water demand across +/-2 C lapse/climate error and target depths."""
+    """Sweep EO <2,400 m snowmaker counts & water demand across +/-2 C lapse error and target depths."""
     rows = []
     for depth_m in BASE_DEPTH_SWEEP_M:
         for off_c in (-2.0, 0.0, 2.0):
             df_s, _ = size_piste_snowmakers(pistes_df, pistes_gj, hourly, cell_m, dem, grid,
                                             base_depth_m=depth_m, offset_c=off_c)
-            eq = df_s[df_s["equipped_in_70pct_plan"]]
+            eq = df_s[df_s["equipped_in_eo_plan"]]
             rows.append({
                 "target_base_depth_cm": int(round(depth_m * 100)),
                 "temperature_offset_C": off_c,
-                "equipped_km": round(float(eq["length_km"].sum()), 2),
+                "equipped_km": round(float(eq["eo_equipped_km"].sum()), 2),
                 "fan_guns": int(eq["fan_guns_equipped"].sum()),
                 "snow_lances": int(eq["snow_lances_equipped"].sum()),
                 "total_snowmakers": int(eq["total_snowmakers_equipped"].sum()),

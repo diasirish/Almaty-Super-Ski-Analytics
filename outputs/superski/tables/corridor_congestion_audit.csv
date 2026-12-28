@@ -1,0 +1,4 @@
+sector,min_valley_throat_m,sector_gentle_ground_ha,pistes_count,piste_length_km,groomed_area_ha,buffered_corridor_footprint_ha,unconstrained_3plus_bunching_pct,rebalanced_3plus_bunching_pct,red_piste_below_2100m_km,planning_implication
+Kok Zhailau Plateau,270,174.2,8,19.16,72.7,138.7,59.2,20.2,0.0,"Narrow 270-480 m lower-west valley throat; requires corridor separation & zero Red runs below 2,113 m"
+Three Brothers,1450,18.3,5,18.94,69.0,139.7,57.3,15.7,0.0,"Converges onto Kok Zhailau Village (2,113 m) collector apron; needs wide graded Village merge zone"
+Kumbel Alpine,3450,171.5,9,28.04,101.0,198.9,9.5,8.8,0.0,"Wide 3.4 km high-alpine amphitheatre (incl. 3,313-3,418 m southern peaks); absorbs 28+ km cleanly"

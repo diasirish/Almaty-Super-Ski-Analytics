@@ -1,0 +1,15 @@
+lift_id,name,lift_type,bottom_hub,top_hub,bottom_elev_m,top_elev_m,vertical_rise_m,length_km
+L1,West Valley Gondola,gondola,H_WEST_BASE,H_VILLAGE,1813.0,2113.0,300.0,2.42
+L2,West Shoulder Chair (North Aspect),chairlift,H_WEST_BASE,H_WEST_SHOULDER,1813.0,2490.0,676.0,3.06
+L3,Meadow Teaching Chair,chairlift,H_MID_BENCH,H_VILLAGE_UPPER,1935.0,2267.0,333.0,2.53
+L4,East Bench Chair,chairlift,H_VILLAGE,H_EAST_MID,2113.0,2475.0,362.0,1.96
+L5,East Shoulder Express (Plan L8),chairlift,H_VILLAGE,H_EAST_SHOULDER,2113.0,2691.0,578.0,2.66
+L6,Three Brothers Spine Gondola (Plan L9),gondola,H_VILLAGE,H_THREE_BROTHERS,2113.0,3033.0,920.0,3.0
+L7,Kumbel Ridge Transfer Gondola (Plan L10),gondola,H_KUMBEL_HUB,H_THREE_BROTHERS,2728.0,3033.0,305.0,0.96
+L8,Kumbel Lower Basin Chair,chairlift,H_KUMBEL_LOWER,H_THREE_BROTHERS,2437.0,3033.0,596.0,1.47
+L9,Mt. Kumbel Express (Plan L14),chairlift,H_KUMBEL_HUB,H_KUMBEL_NORTH,2728.0,3207.0,479.0,1.25
+L10,Kumbel SE Gondola (Plan L12),gondola,H_KUMBEL_HUB,H_KUMBEL_SE,2728.0,3289.0,561.0,2.61
+L11,Kumbel West Cirque Chair (Plan L13),chairlift,H_KUMBEL_HUB,H_KUMBEL_SW,2728.0,3221.0,493.0,1.36
+L12,Kumbel Central Chair,chairlift,H_KUMBEL_HUB,H_KUMBEL_CENTRAL,2728.0,3225.0,497.0,1.41
+L13,"South Kumbel 3,418 m Gondola (Plan 3400m)",gondola,H_KUMBEL_HUB,H_KUMBEL_S3418,2728.0,3418.0,690.0,2.12
+L14,"South Cirque 3,313 m Chair",chairlift,H_KUMBEL_HUB,H_KUMBEL_S3313,2728.0,3313.0,585.0,2.76

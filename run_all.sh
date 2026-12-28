@@ -6,6 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if [[ -d .venv ]]; then source .venv/bin/activate; fi
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/mplconfig"
+mkdir -p "$MPLCONFIGDIR"
 export KZ_AREA=superski
 
 FAST=0
@@ -26,10 +28,11 @@ python src/pipeline_operating_area.py
 python src/pipeline_eo_benchmark.py
 python src/pipeline_snow_sufficiency.py
 
-echo "== 3/6  Terrain-routed 61.7 km potential ski piste network =="
+echo "== 3/6  Terrain-routed 66.1 km closed-loop ski lift & piste network =="
 python src/pipeline_pistes.py
+python src/pipeline_station_sun.py
 
-echo "== 4/6  Snowmaker fleet sizing (1,145 positions) & CAPEX/OPEX economics =="
+echo "== 4/6  EO-targeted snowmaker sizing (287 vs 557 positions) & CAPEX/OPEX economics =="
 python src/pipeline_snowmaking.py
 
 echo "== 5/6  Executing the 3 focused Jupyter notebooks =="
@@ -47,7 +50,7 @@ python src/build_pitch_deck.py
 echo ""
 echo "Done."
 echo "  Pitch PDF : almaty-superski-eo-snowmaking-brief.pdf"
-echo "  QGIS pack : qgis/ (operating_area, 05_potential_pistes, 06_snowmaker_placements)"
+echo "  QGIS pack : qgis/ (operating_area, 07_potential_lifts, 05_potential_pistes, 06_snowmaker_placements)"
 echo "  Figures   : $(ls outputs/superski/png/*.png | wc -l | tr -d ' ') PNGs in outputs/superski/png/"
 echo "  Tables    : $(ls outputs/superski/tables/*.csv | wc -l | tr -d ' ') CSVs in outputs/superski/tables/"
 echo "  GeoTIFFs  : $(ls outputs/superski/geotiff/*.tif | wc -l | tr -d ' ') rasters in outputs/superski/geotiff/"

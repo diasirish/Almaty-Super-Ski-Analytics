@@ -1,7 +1,0 @@
-area,gradient_class,slope_from_deg,slope_to_deg,grade_from_pct,grade_to_pct,area_ha,share,skiers_per_ha_low,skiers_per_ha_high
-Drawn boundary,Beginner,0.0,8.5,0.0,15.0,60.0,0.0338,35,75
-Drawn boundary,Novice,8.5,14.0,15.0,25.0,141.0,0.0794,30,60
-Drawn boundary,Low intermediate,14.0,19.3,25.0,35.0,162.8,0.0917,20,40
-Drawn boundary,Intermediate,19.3,21.8,35.0,40.0,105.0,0.0592,15,30
-Drawn boundary,Advanced intermediate,21.8,31.0,40.0,60.0,610.2,0.3437,10,20
-Drawn boundary,Expert,31.0,89.4,60.0,,696.4,0.3922,5,10

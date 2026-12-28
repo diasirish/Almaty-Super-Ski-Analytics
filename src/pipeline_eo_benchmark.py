@@ -234,7 +234,8 @@ def compute_regional_benchmark(poly) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def figure_eo_validation(exp_df: pd.DataFrame, val_df: pd.DataFrame,
-                         pairs_df: pd.DataFrame, oa_snow_df: pd.DataFrame) -> Path:
+                         pairs_df: pd.DataFrame, oa_snow_df: pd.DataFrame,
+                         area_ha: float = 1634.0) -> Path:
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 3, figsize=(16.8, 4.9))
@@ -313,7 +314,8 @@ def figure_eo_validation(exp_df: pd.DataFrame, val_df: pd.DataFrame,
     ax.set_xticklabels([m[:3] for m in oa_snow_df["month"]])
     ax.set_ylim(0, 116)
     ax.set_ylabel("Boundary pixels with ≥4 clear looks (%)")
-    ax.set_title("3. Catching Optical Blind Spots (Dec Shadow Bias)\n(Shaded slopes lose winter looks; March is 98% complete)",
+    mar_pct = oa_snow_df.loc[oa_snow_df["month"] == "March", "qualifying_share"].iloc[0] * 100
+    ax.set_title(f"3. Catching Optical Blind Spots (Dec Shadow Bias)\n(Shaded slopes lose winter looks; March is {mar_pct:.1f}% complete)",
                  fontsize=9.8, fontweight="bold")
     ax.grid(alpha=0.25, lw=0.5, axis="y")
 
@@ -321,15 +323,16 @@ def figure_eo_validation(exp_df: pd.DataFrame, val_df: pd.DataFrame,
     return viz.save(fig, "02_eo_exposure_and_validation.png", subtitle=(
         "Earth Observation quality controls: (1) holding elevation fixed inside 100 m bands isolates solar "
         "exposure's 2:1 effect on spring snow; (2) Sentinel-2 NDSI cross-checked against 77 Landsat 8/9 scenes "
-        "and 3 global DEMs; (3) explicit audit of December terrain-shadow sampling skew inside the 1,776 ha boundary."))
+        f"and 3 global DEMs; (3) explicit audit of December terrain-shadow sampling skew inside the {area_ha:,.0f} ha boundary."))
 
 
-def figure_regional_benchmark(bands_df: pd.DataFrame, matched_df: pd.DataFrame) -> Path:
+def figure_regional_benchmark(bands_df: pd.DataFrame, matched_df: pd.DataFrame,
+                              area_ha: float = 1634.0) -> Path:
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 3, figsize=(16.6, 4.7), sharey=True)
     styles = {
-        "Kok Zhailau — drawn boundary": ("#ff6a00", "o", "-", "Kok Zhailau (1,776 ha operating boundary)"),
+        "Kok Zhailau — drawn boundary": ("#ff6a00", "o", "-", f"Kok Zhailau ({area_ha:,.0f} ha operating boundary)"),
         "Shymbulak operating area": ("#1d70b8", "s", "--", "Shymbulak (existing, 7 lifts / 10.7 km)"),
         "Oi-Qaragai operating area": ("#1ea84a", "^", "-.", "Oi-Qaragai (existing, 8 lifts / 6.5 km, forested)"),
     }
@@ -386,8 +389,9 @@ def run(verbose: bool = True) -> dict:
         pipeline_operating_area.run(verbose=False)
     oa_snow_df = pd.read_csv(oa_snow_path)
 
-    png2 = figure_eo_validation(exp_df, val_df, pairs_df, oa_snow_df)
-    png3 = figure_regional_benchmark(bands_df, matched_df)
+    oa_area_ha = float(oa.mask(G, poly).sum() * (G.res ** 2 / 1e4))
+    png2 = figure_eo_validation(exp_df, val_df, pairs_df, oa_snow_df, area_ha=oa_area_ha)
+    png3 = figure_regional_benchmark(bands_df, matched_df, area_ha=oa_area_ha)
 
     if verbose:
         print("=== EXPOSURE VS SNOW (100 m BANDS) ===")

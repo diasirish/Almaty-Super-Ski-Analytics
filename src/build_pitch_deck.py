@@ -3,7 +3,7 @@
 Structured around the three pillars ski resort operators and planners care about:
   1. Earth Observation & Sensor Rigor
   2. Regional & Topographic Mastery (Kok Zhailau vs Shymbulak & Oi-Qaragai)
-  3. Actionable Piste Routing (61.7 km) & Snowmaking Economics (1,145 snowmakers)
+  3. Actionable Piste Routing (66.1 km) & EO-Targeted Snowmaking (287 vs 557 snowmakers)
 
 Every quoted number is read dynamically from `outputs/superski/tables/`.
 """
@@ -143,6 +143,8 @@ def build() -> Path:
     suff = _tab("piste_snow_sufficiency.csv")
     pistes_sum = _tab("piste_network_summary.csv").set_index("difficulty")
     pistes_df = _tab("potential_pistes.csv")
+    lifts_df = _tab("potential_lifts.csv")
+    cong_df = _tab("corridor_congestion_audit.csv").set_index("sector")
     scen = _tab("snowmaking_scenarios_economics.csv")
     mk_hours = _tab("snowmaking_hours_by_band_month.csv")
 
@@ -164,12 +166,13 @@ def build() -> Path:
     tot_piste_ha = pistes_df["area_ha"].sum()
     gb_routed_pct = pistes_sum.loc["green", "routed_share_pct"] + pistes_sum.loc["blue", "routed_share_pct"]
 
-    sc_min = scen.iloc[0]
-    sc_staged = scen.iloc[1]
-    sc_fixed = scen.iloc[2]
+    sc_core = scen.iloc[0]
+    sc_eo = scen.iloc[1]
+    sc_ktd70 = scen.iloc[2]
     sc_full = scen.iloc[3]
-    capex_saved_vs_full = sc_full.capex_base_musd - sc_fixed.capex_base_musd
-    capex_saved_staged = sc_fixed.capex_base_musd - sc_staged.capex_base_musd
+    capex_saved_vs_ktd70 = sc_ktd70.capex_base_musd - sc_eo.capex_base_musd
+    water_cut_pct = 100.0 * (1.0 - sc_eo.base_opening_water_m3 / sc_ktd70.base_opening_water_m3)
+    guns_saved_vs_ktd70 = int(sc_ktd70.total_snowmakers - sc_eo.total_snowmakers)
 
     N = 5
     c = canvas.Canvas(str(OUT_PDF), pagesize=(W, H))
@@ -187,8 +190,8 @@ def build() -> Path:
     panel(c, M - 6, 366, W - 2 * M + 12, 86)
     sy = 428
     stat(c, M + 4, sy, f"{oa.raster_area_ha:,.0f} ha · {terr.vertical_m:,.0f} m",
-         f"Operating boundary ({terr.elev_min_m:,.0f}–{terr.elev_max_m:,.0f} m), holding "
-         f"{terr.green_blue_ha:,.0f} ha of gentle ground ({terr.green_blue_largest_ha:,.0f} ha unbroken).",
+         f"Approx. render-derived boundary ({terr.elev_min_m:,.0f}–{terr.elev_max_m:,.0f} m), holding "
+         f"{terr.green_blue_ha:,.0f} ha gentle ground ({terr.green_blue_largest_ha:,.0f} ha unbroken).",
          ACCENT, width=205)
     stat(c, M + 228, sy, f"{b22.north_spring_snow_freq*100:.0f}% vs {b22.south_spring_snow_freq*100:.0f}%",
          "Spring Sentinel-2 snow persistence on North vs South 15–35° slopes in the same "
@@ -198,15 +201,15 @@ def build() -> Path:
          f"DEM-routed potential ski pistes ({gb_routed_pct:.1f}% green/blue vs 60.9% published "
          f"General Plan Sheet 3; {tot_piste_ha:.0f} ha groomed).",
          GREEN, width=205)
-    stat(c, M + 676, sy, f"{int(sc_fixed.total_snowmakers):,} snowmakers",
-         f"{int(sc_fixed.fan_guns)} fan guns + {int(sc_fixed.snow_lances)} lances across "
-         f"{sc_fixed.equipped_km:.1f} km (72%), saving ${capex_saved_vs_full:.1f}M vs 100% build.",
+    stat(c, M + 676, sy, f"{int(sc_eo.total_snowmakers):,} vs {int(sc_ktd70.total_snowmakers):,} guns",
+         f"EO <2,400 m problem-zone targeting ({sc_eo.equipped_km:.1f} km / {sc_eo.network_share_pct:.0f}%) saves "
+         f"${capex_saved_vs_ktd70:.1f}M CAPEX & {water_cut_pct:.0f}% river water vs 70% plan.",
          ACCENT, width=210)
 
     img, ix, iy, iw, ih = fit(OUT_PNG / "01_operating_area_overview.png", M, 108, W - 2 * M, 246)
     c.drawImage(str(img), ix, iy, iw, ih, mask="auto")
 
-    para(c, "Why this baseline exists: Kazakh Tourism Development plans 60 km of pistes, 16 lifts (11 POMA cableways), "
+    para(c, "Why this baseline exists: Kazakh Tourism Development plans 60 km of pistes, 16 lifts (11 cableways), "
             "and 70% snowmaking for December 2028, with no published GIS coordinates. This work combines multi-sensor EO, "
             "local mountain familiarity, and thermodynamic snowmaking sizing into ready-to-audit GeoTIFFs and GeoJSONs.",
          M, 94, W - 2 * M, size=8.8, leading=11.6, color=MUTED)
@@ -252,7 +255,7 @@ def build() -> Path:
     slide_frame(
         c, 3, N,
         "Pillar 2 · Local Regional Knowledge & Microclimate",
-        "Why Lower Descent Routes — Not Beginner Benches — Drive Snowmaking",
+        "Comparable to Shymbulak Below 2,400 m — Sunnier Alpine Bowls Above",
         "Benchmarking Kok Zhailau against Shymbulak & Oi-Qaragai and joining Sentinel-2 to 30,648 ERA5-Land hours"
     )
     img1, ix1, iy1, iw1, ih1 = fit(OUT_PNG / "03_regional_resort_benchmark.png", M, 262, 575, 192)
@@ -262,82 +265,86 @@ def build() -> Path:
 
     rx, rw = M + 592, W - M - (M + 592)
     ry = H - M - 56
-    ry = bullet(c, "Sunnier than Shymbulak at equal altitude",
-                f"Across 8 shared 200 m bands (1,800–3,400 m, 15–35° slopes), Shymbulak's north-gorge "
-                f"corridors receive {shy_ins.median_difference:+.0f} kWh/m² less winter solar energy and "
-                f"{shy_sun.median_difference:+.0f} h less direct sun than Kok Zhailau. Below 2,200 m, "
-                f"Kok Zhailau's steeper flanks lose spring snow faster.",
+    ry = bullet(c, "Shaded mid-mountain, sunny alpine bowls",
+                f"On matched 15–35° slopes (1,800–3,400 m), Kok Zhailau's north-facing mid-mountain "
+                f"(2,000–2,400 m) is more shaded than Shymbulak, while its wide Kumbel cirques above "
+                f"2,600 m enjoy +{abs(shy_sun.median_difference):.0f} h more winter sun with 100% March snow.",
                 rx, ry, rw, ACCENT)
-    ry = bullet(c, "The 1,800–2,000 m lower-mountain paradox",
-                f"At 1,800–2,000 m, the shaded gentle benches ({low_gentle.area_ha:.0f} ha, ≤19.3°) hold "
-                f"March snow on {low_gentle.snow_freq_march*100:.0f}% of dates ({low_gentle.median_span_days:.0f} d span), "
-                f"while adjacent 15–35° descent slopes drop to {low_steep.snow_freq_march*100:.0f}% "
-                f"({low_steep.median_span_days:.0f} d) under {low_gentle.thaw_share_mean*100:.0f}% thaw days and "
-                f"{low_gentle.rain_on_snow_days_mean:.1f} rain-on-snow days/yr.",
+    ry = bullet(c, "Why lower slopes (<2,400 m) need snowmaking",
+                f"At 1,800–2,000 m, gentle benches ({low_gentle.area_ha:.0f} ha) keep March snow at "
+                f"{low_gentle.snow_freq_march*100:.0f}% ({low_gentle.median_span_days:.0f} d median), "
+                f"while 15–35° descents drop to {low_steep.snow_freq_march*100:.0f}% — with "
+                f"{low_gentle.thaw_share_mean*100:.0f}% thaw days, and only 90–93 observed snow days in the shortest winter (2025/26).",
                 rx, ry, rw, WARM)
     ry = bullet(c, "Cold hours are abundant, even +2 °C warmer",
                 f"At 1,900 m, hourly psychrometric wet-bulb stays below −4 °C for {nov1900.hours_below_4C_mean:.0f} h "
                 f"in November (min {int(nov1900.hours_below_4C_min)} h) and {dec1900.hours_below_4C_mean:.0f} h in "
-                f"December — still 172 h in Nov under a +2 °C valley-inversion stress test. Above 2,360 m, "
-                f"natural snow persists 168–175+ days continuously.",
+                f"December — still 172 h in Nov under a +2 °C valley-inversion stress test. Above 2,430 m, "
+                f"median March snow frequency is 100%.",
                 rx, ry, rw, GREEN)
     c.showPage()
 
     # ================================================================ SLIDE 4
+    c_plat = cong_df.loc["Kok Zhailau Plateau"]
     slide_frame(
         c, 4, N,
-        "Pillar 3A · Terrain-Routed Ski Piste Network",
-        f"Outlining {tot_piste_km:.1f} km of Potential Pistes Matching the Published Masterplan",
-        "18 continuous downhill corridors routed on 30 m Copernicus DEM from Kumbel (3,291 m) to West Base (1,775 m)"
+        "Pillar 3A · Terrain-Routed Ski Piste Network & Corridor Capacity Audit",
+        f"Outlining {tot_piste_km:.1f} km Across {len(lifts_df)} Lifts — and Auditing Northern Corridor Crowding",
+        f"{len(pistes_df)} closed-loop pistes ({pistes_df.bottom_elev_m.min():,.0f}–{pistes_df.top_elev_m.max():,.0f} m) inside an approximate render-derived boundary ({oa.raster_area_ha:,.0f} ha)"
     )
-    img, ix, iy, iw, ih = fit(OUT_PNG / "05_potential_piste_network.png", M, 128, W - 2 * M, 326)
+    img, ix, iy, iw, ih = fit(OUT_PNG / "05_potential_piste_network.png", M, 144, W - 2 * M, 310)
     c.drawImage(str(img), ix, iy, iw, ih, mask="auto")
 
-    panel(c, M - 6, 42, W - 2 * M + 12, 78)
+    para(c, f"Corridor bottleneck finding: Below Kok Zhailau Village (2,113 m), the skiable valley narrows to "
+            f"{int(c_plat.min_valley_throat_m)}–480 m. Without lateral repulsion & shifting runs to the 3,313–3,418 m "
+            f"South Kumbel cirques, {c_plat.unconstrained_3plus_bunching_pct:.0f}% of northern pistes bunch 3–4 abreast "
+            f"(reduced to {c_plat.rebalanced_3plus_bunching_pct:.0f}% with 0 km Red below 2,113 m) — showing 60 km / 61% "
+            f"easy terrain requires heavy collector grading or a wider official footprint than public renders suggest.",
+         M, 134, W - 2 * M, size=8.1, leading=10.5, color=INK, font="Helvetica-Bold")
+
+    panel(c, M - 6, 38, W - 2 * M + 12, 74)
     g_r, b_r, r_r, k_r = (pistes_sum.loc["green"], pistes_sum.loc["blue"],
                           pistes_sum.loc["red"], pistes_sum.loc["black"])
-    stat(c, M + 4, 98, f"Green: {g_r.routed_km:.1f} km ({g_r.routed_share_pct:.1f}%)",
-         f"Target: 10.6% · {int(g_r.runs)} runs on the 182 ha plateau bench · mean grade {g_r.mean_grade_pct:.1f}%.",
-         GREEN, vsize=14.5, width=210)
-    stat(c, M + 228, 98, f"Blue: {b_r.routed_km:.1f} km ({b_r.routed_share_pct:.1f}%)",
-         f"Target: 50.3% · {int(b_r.runs)} cruisers across Plateau, Three Brothers & Kumbel · {b_r.mean_grade_pct:.1f}%.",
-         ACCENT, vsize=14.5, width=210)
-    stat(c, M + 452, 98, f"Red: {r_r.routed_km:.1f} km ({r_r.routed_share_pct:.1f}%)",
-         f"Target: 22.7% · {int(r_r.runs)} fall-line sport runs (incl. sun-exposed R4 at 40% Mar snow).",
-         WARM, vsize=14.5, width=210)
-    stat(c, M + 676, 98, f"Black: {k_r.routed_km:.1f} km ({k_r.routed_share_pct:.1f}%)",
-         f"Target: 16.4% · {int(k_r.runs)} steep alpine chutes (1,940–3,288 m, mean grade {k_r.mean_grade_pct:.1f}%).",
-         INK, vsize=14.5, width=210)
+    stat(c, M + 4, 92, f"Green: {g_r.routed_km:.1f} km ({g_r.routed_share_pct:.1f}%)",
+         f"Target: 10.6% · {int(g_r.runs)} runs on the 158 ha plateau bench · mean grade {g_r.mean_grade_pct:.1f}%.",
+         GREEN, vsize=14.0, width=210)
+    stat(c, M + 228, 92, f"Blue: {b_r.routed_km:.1f} km ({b_r.routed_share_pct:.1f}%)",
+         f"Target: 50.3% · {int(b_r.runs)} cruisers up to 3,418 m South Kumbel · {b_r.mean_grade_pct:.1f}%.",
+         ACCENT, vsize=14.0, width=210)
+    stat(c, M + 452, 92, f"Red: {r_r.routed_km:.1f} km ({r_r.routed_share_pct:.1f}%)",
+         f"Target: 22.7% · {int(r_r.runs)} sport runs (all ≥2,113 m, DIN 32912 pass · {r_r.mean_grade_pct:.1f}%).",
+         WARM, vsize=14.0, width=210)
+    stat(c, M + 676, 92, f"Black: {k_r.routed_km:.1f} km ({k_r.routed_share_pct:.1f}%)",
+         f"Target: 16.4% · {int(k_r.runs)} steep alpine chutes (2,113–3,225 m, mean grade {k_r.mean_grade_pct:.1f}%).",
+         INK, vsize=14.0, width=210)
     c.showPage()
 
     # ================================================================ SLIDE 5
     slide_frame(
         c, 5, N,
         "Pillar 3B · Snowmaker Fleet Sizing & Economic Utility",
-        f"How Many Snowmakers? {int(sc_fixed.total_snowmakers):,} Positions — and Two Levers Saving ${capex_saved_vs_full + capex_saved_staged:.1f}M CAPEX",
-        "Hybrid lance + fan-gun sizing (35 cm base by Dec 15, worst-season wet bulb) and Almaty industrial power economics"
+        f"EO <2,400 m Targeting Needs {int(sc_eo.total_snowmakers):,} Snowmakers — vs. {int(sc_ktd70.total_snowmakers):,} in the 70% Plan",
+        "Calibrated to Shymbulak (~40–45 guns) & KTD's announced ~500-gun 70% plan (78 m lance / 135 m fan + snowcat spreading)"
     )
     img, ix, iy, iw, ih = fit(OUT_PNG / "06_snowmaker_layout_and_economics.png", M, 148, W - 2 * M, 306)
     c.drawImage(str(img), ix, iy, iw, ih, mask="auto")
 
     panel(c, M - 6, 40, W - 2 * M + 12, 100)
     bx = [M + 4, M + 306, M + 608]
-    bullet(c, f"1. EO 72% Targeting Saves ${capex_saved_vs_full:.1f}M CAPEX",
-           f"Equipping Tiers 1–2 ({sc_fixed.equipped_km:.1f} km / {sc_fixed.equipped_area_ha:.0f} ha below 2,360 m) "
-           f"takes {int(sc_fixed.fan_guns)} fan guns (55 m) + {int(sc_fixed.snow_lances)} lances (32 m) = "
-           f"{int(sc_fixed.total_snowmakers):,} units (${sc_fixed.capex_base_musd:.1f}M turnkey vs "
-           f"${sc_full.capex_base_musd:.1f}M for 100%). High-alpine Kumbel (>2,360 m) holds natural snow.",
+    bullet(c, f"1. Calibrated to Shymbulak & KTD (~500 Guns)",
+           f"Shymbulak runs ~40–45 guns on its main spine. At commercial snowcat-spread spacing "
+           f"(78 m lance / 135 m fan = {sc_ktd70.mean_snowmakers_per_km:.1f}/km), a blanket 73% build ({sc_ktd70.equipped_km:.1f} km) "
+           f"takes {int(sc_ktd70.total_snowmakers)} units ({int(sc_ktd70.fan_guns)}F + {int(sc_ktd70.snow_lances)}L, ${sc_ktd70.capex_base_musd:.1f}M) — the baseline, calibrated to KTD's announced ~500.",
            bx[0], 124, 286, ACCENT)
-    bullet(c, f"2. Mobile-Fan Staging Defers ${capex_saved_staged:.1f}M Day-1",
-           f"Because Nov–Dec offers 450+ cold hours vs only {int(sc_fixed.blitz_base_hours_at_minus6C)} h needed "
-           f"at −6 °C Tw, installing 1,145 hydrants with {int(sc_staged.snow_lances)} fixed lances + "
-           f"{int(sc_staged.fan_guns)} rotated mobile fan guns (976 units) cuts Day-1 CAPEX to ${sc_staged.capex_base_musd:.1f}M.",
+    bullet(c, f"2. EO <2,400 m Cutoff Saves ${capex_saved_vs_ktd70:.1f}M CAPEX",
+           f"All 40.9 km ≥2,400 m had 100% median March snow (cover, not depth: stake before design). Stopping at "
+           f"the 2,400 m snowline ({sc_eo.equipped_km:.1f} km / {sc_eo.network_share_pct:.0f}%) needs just "
+           f"{int(sc_eo.total_snowmakers)} units ({int(sc_eo.fan_guns)}F + {int(sc_eo.snow_lances)}L, ${sc_eo.capex_base_musd:.1f}M), saving {guns_saved_vs_ktd70} guns.",
            bx[1], 124, 286, WARM)
-    bullet(c, "3. Water Storage Beats Power Bills in Almaty",
-           f"At Almaty industrial tariffs (~$0.08/kWh vs ~$0.25 in the Alps), {int(sc_fixed.seasonal_energy_mwh):,} MWh "
-           f"for {int(sc_fixed.seasonal_machine_snow_m3)/1e3:.0f}k m³ snow costs just "
-           f"${sc_fixed.electricity_opex_base_kusd:.0f}k/yr (total OPEX ${sc_fixed.seasonal_opex_base_kusd:.0f}k/yr). "
-           f"A {int(sc_fixed.recommended_reservoir_m3):,} m³ pond at ~1,980 m is the critical civil asset.",
+    bullet(c, f"3. {water_cut_pct:.0f}% Less River Water & ${sc_eo.electricity_opex_base_kusd:.0f}k/yr Power",
+           f"Targeting <2,400 m halves winter Kazachka creek withdrawal ({int(sc_eo.base_opening_water_m3)/1e3:.0f}k vs "
+           f"{int(sc_ktd70.base_opening_water_m3)/1e3:.0f}k m³ base water; {int(sc_eo.recommended_reservoir_m3):,} m³ pond), "
+           f"while {int(sc_eo.seasonal_energy_mwh)} MWh at ~$0.08/kWh costs just ${sc_eo.electricity_opex_base_kusd:.0f}k/yr.",
            bx[2], 124, 286, GREEN)
     c.showPage()
 

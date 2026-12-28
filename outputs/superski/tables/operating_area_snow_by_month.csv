@@ -1,7 +1,7 @@
 month,dates,qualifying_share,median_valid_obs,median_snow_frequency,dec_insolation_bias_kwh,slope_bias_deg
-November,24,0.768,17,0.884,19.9,-2.4
-December,16,0.519,5,1.0,42.5,-4.0
-January,16,0.596,9,1.0,34.9,-3.6
-February,13,0.922,11,1.0,5.1,-0.7
-March,25,0.979,24,1.0,1.4,-0.2
-April,17,0.94,14,0.875,3.9,-0.5
+November,24,0.805,19,0.906,13.6,-2.1
+December,16,0.533,6,1.0,32.6,-4.1
+January,16,0.617,10,1.0,26.6,-3.6
+February,13,0.977,12,1.0,1.7,-0.2
+March,25,0.996,24,1.0,0.3,-0.1
+April,17,0.991,14,0.958,0.6,-0.0

@@ -21,9 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import operating_area as oa
 import ski_terrain as st
 import viz
-from config import (AREA, INTERIM, MIN_VALID_OBS, OUT_TAB, PROJECT_AREA_HA,
-                    PROJECT_GREEN_BLUE_SHARE, PROJECT_GREEN_BLUE_SHARE_PRESS,
-                    PROJECT_PISTE_KM, S2_RES_M)
+from config import AREA, INTERIM, MIN_VALID_OBS, OUT_TAB, PROJECT_AREA_HA, S2_RES_M
 from grids import DEM_GRID as G, Grid, make_grid
 
 MONTHS = {11: "November", 12: "December", 1: "January",
@@ -74,27 +72,6 @@ def terrain_inside(dem, slope, mask) -> pd.DataFrame:
         "green_blue_largest_share": round(float(gsizes[0] / gsizes.sum()), 4),
     }
     return pd.DataFrame([row])
-
-
-def gradients(slope, mask) -> pd.DataFrame:
-    return st.class_table(slope, G, {"Drawn boundary": mask})
-
-
-def feasibility(green_blue_ha: float) -> pd.DataFrame:
-    """Can the stated network of runs fit on the gentle ground that exists?
-
-    Both published mixes are carried: the operator's own general-plan sheet
-    (60.9 % green and blue) and the round figure reported in the press (70 %).
-    """
-    out = []
-    for share, src in ((PROJECT_GREEN_BLUE_SHARE, "general plan (10.6 % green + 50.3 % blue)"),
-                       (PROJECT_GREEN_BLUE_SHARE_PRESS, "press statement (about 70 %)")):
-        d = st.feasibility(st.piste_area_demand(PROJECT_PISTE_KM, share),
-                           green_blue_ha, "drawn boundary")
-        d.insert(0, "green_blue_source", src)
-        d.insert(1, "green_blue_share", share)
-        out.append(d)
-    return pd.concat(out, ignore_index=True)
 
 
 def sun(mask, slope) -> pd.DataFrame:
@@ -187,8 +164,8 @@ def figure(poly, props, dem, slope, mask, snow_ctx) -> Path:
     cls[sl <= 31.0] = 2
     cls[sl <= st.GREEN_BLUE_MAX_DEG] = 1
     cls = np.where(mk, cls, 0)
-    viz.map_panel(axes[0], cls, CG, cmap=ListedColormap(["#e9e9e9", "#1f9d55", "#6aa9d8", "#c2563a"]),
-                  norm=BoundaryNorm([-.5, .5, 1.5, 2.5, 3.5], 4), dem=dm, shade=0.45,
+    viz.map_panel(axes[0], cls, CG, cmap=ListedColormap(["#efefef", "#2b7bba", "#d9483b", "#4f545c"]),
+                  norm=BoundaryNorm([-.5, .5, 1.5, 2.5, 3.5], 4), dem=dm, shade=0.42,
                   mark_plateau=False, cbar_label="",
                   title=f"Gradient inside the boundary — {mask.sum() * PX_HA:,.0f} ha",
                   discrete_labels={0: "outside", 1: "green / blue\n≤19.3°",
@@ -196,13 +173,13 @@ def figure(poly, props, dem, slope, mask, snow_ctx) -> Path:
     gb = mk & (sl <= st.GREEN_BLUE_MAX_DEG) & np.isfinite(sl)
     lab, k = ndimage.label(gb)
     big = lab == (np.bincount(lab.ravel())[1:].argmax() + 1)
-    axes[0].contour(big.astype(float), levels=[0.5], colors=["#0b3d20"], linewidths=1.6,
+    axes[0].contour(big.astype(float), levels=[0.5], colors=["#08306b"], linewidths=1.6,
                     extent=(CG.xmin / 1000, CG.xmax / 1000, CG.ymin / 1000, CG.ymax / 1000),
                     origin="upper", zorder=11)
     axes[0].annotate(f"largest unbroken gentle field: {big.sum() * PX_HA:,.0f} ha\n"
                      f"({100 * big.sum() / gb.sum():.0f} % of all gentle ground here)",
                      (0.03, 0.04), xycoords="axes fraction", fontsize=8, fontweight="bold",
-                     color="#0b3d20", zorder=14,
+                     color="#08306b", zorder=14,
                      path_effects=[pe.withStroke(linewidth=2.6, foreground="white")])
     outline(axes[0])
 
@@ -245,105 +222,6 @@ def figure(poly, props, dem, slope, mask, snow_ctx) -> Path:
         "BC All Season Resort Guidelines, Ch. II."))
 
 
-def published_parameters() -> pd.DataFrame:
-    """What the operator has published, with the source of each figure named.
-
-    Two sources disagree on the lift count and on the green/blue share; both are
-    listed rather than silently reconciled. See METHODS section 9.
-    """
-    from config import (PROJECT_BUILT_HA, PROJECT_CABLEWAYS_POMA,
-                        PROJECT_DIFFICULTY_PLAN, PROJECT_LAUNCH, PROJECT_LIFTS,
-                        PROJECT_LIFTS_PRESS, PROJECT_SKIERS_PER_DAY,
-                        PROJECT_SNOWMAKING_SHARE, PROJECT_TOURISTS_PER_YEAR)
-    d = PROJECT_DIFFICULTY_PLAN
-    rows = [
-        ("piste length", f"{PROJECT_PISTE_KM:.0f} km", "both sources agree"),
-        ("lifts", f"{PROJECT_LIFTS}", "general plan, sheet 3"),
-        ("lifts", f"{PROJECT_LIFTS_PRESS}", "press, April 2026 statement"),
-        ("cableways by POMA", f"{PROJECT_CABLEWAYS_POMA}", "statement, 18 Nov 2026"),
-        ("runs green and blue",
-         f"{100 * PROJECT_GREEN_BLUE_SHARE:.1f} % ({100*d['green']:.1f} green + {100*d['blue']:.1f} blue)",
-         "general plan, sheet 3"),
-        ("runs red and black",
-         f"{100 * (d['red'] + d['black']):.1f} % ({100*d['red']:.1f} red + {100*d['black']:.1f} black)",
-         "general plan, sheet 3"),
-        ("runs green and blue", f"about {100 * PROJECT_GREEN_BLUE_SHARE_PRESS:.0f} %",
-         "press, April 2026 statement"),
-        ("runs with snowmaking", f"{100 * PROJECT_SNOWMAKING_SHARE:.0f} %", "general plan, sheet 3"),
-        ("designed daily capacity", f"up to {PROJECT_SKIERS_PER_DAY:,} skiers/day", "general plan, sheet 3"),
-        ("designed annual capacity", f"{PROJECT_TOURISTS_PER_YEAR:,} tourists/year", "general plan, sheet 3"),
-        ("project territory", f"{PROJECT_AREA_HA:,.0f} ha", "statement, 18 Nov 2026"),
-        ("built-up area", f"about {PROJECT_BUILT_HA:.0f} ha "
-                          f"({100 * PROJECT_BUILT_HA / PROJECT_AREA_HA:.1f} % of the territory)",
-         "statement, 18 Nov 2026"),
-        ("launch", PROJECT_LAUNCH, "statement, 18 Nov 2026"),
-        ("boundary / lift alignments / station coordinates", "not published", "—"),
-        ("lift capacity (persons per hour)", "not published", "—"),
-        ("piste length by difficulty (km)", "not published; only the percentage split", "—"),
-    ]
-    return pd.DataFrame(rows, columns=["parameter", "published", "source"])
-
-
-def figure_gentle_ground(dem, slope, mask) -> Path:
-    """The gentle ground inside the boundary, and how much of it is in one place."""
-    import matplotlib.patheffects as pe
-    import matplotlib.pyplot as plt
-    from matplotlib.colors import ListedColormap
-    from scipy import ndimage
-
-    rs, cs = np.where(mask)
-    pad = 8
-    r0, r1 = max(rs.min() - pad, 0), min(rs.max() + pad + 1, G.height)
-    c0, c1 = max(cs.min() - pad, 0), min(cs.max() + pad + 1, G.width)
-    CG = Grid(G.xmin + c0 * G.res, G.ymax - r1 * G.res,
-              G.xmin + c1 * G.res, G.ymax - r0 * G.res, G.res, G.crs)
-    cut = lambda a: a[r0:r1, c0:c1]
-    dm, sl, mk = cut(dem), cut(slope), cut(mask)
-
-    gb = mk & (sl <= st.GREEN_BLUE_MAX_DEG) & np.isfinite(sl)
-    lab, k = ndimage.label(gb)
-    sizes = np.bincount(lab.ravel())[1:] * PX_HA
-    big = lab == (sizes.argmax() + 1)
-    extent = (CG.xmin / 1000, CG.xmax / 1000, CG.ymin / 1000, CG.ymax / 1000)
-
-    hrs = cut(np.load(INTERIM / "sunhours" / "sun_2027_12.npz")["hours"])
-
-    fig, axes = plt.subplots(1, 2, figsize=(11.4, 5.2))
-
-    plane = np.where(gb, 2.0, np.where(mk, 1.0, 0.0))
-    viz.map_panel(axes[0], plane, CG,
-                  cmap=ListedColormap(["#efefef", "#c9c2b6", "#1f9d55"]),
-                  vmin=0, vmax=2, dem=dm, shade=0.5, mark_plateau=False, cbar=False,
-                  title=f"Gentle ground inside the boundary \u2014 {gb.sum() * PX_HA:,.0f} ha")
-    axes[0].contour(mk.astype(float), levels=[0.5], colors=["#e8590c"], linewidths=1.3,
-                    extent=extent, origin="upper", zorder=10)
-    axes[0].contour(big.astype(float), levels=[0.5], colors=["#0b3d20"], linewidths=1.6,
-                    extent=extent, origin="upper", zorder=11)
-    axes[0].annotate(f"{k} pieces; the largest is {sizes.max():,.0f} ha\n"
-                     f"= {100 * sizes.max() / sizes.sum():.0f} % of all the gentle ground",
-                     (0.03, 0.04), xycoords="axes fraction", fontsize=8.6, fontweight="bold",
-                     color="#0b3d20", zorder=14,
-                     path_effects=[pe.withStroke(linewidth=2.8, foreground="white")])
-
-    lit = np.where(gb, hrs, np.nan)
-    viz.map_panel(axes[1], lit, CG, cmap="magma", dem=dm, shade=0.55,
-                  mark_plateau=False, cbar=True,
-                  cbar_label="hours of direct sun in December",
-                  title="The same ground, by December sun")
-    axes[1].contour(mk.astype(float), levels=[0.5], colors=["#e8590c"], linewidths=1.3,
-                    extent=extent, origin="upper", zorder=10)
-    axes[1].annotate(f"median {np.nanmedian(hrs[gb]):.0f} h "
-                     f"({np.nanmedian(hrs[gb]) / 31:.1f} h a day)",
-                     (0.03, 0.04), xycoords="axes fraction", fontsize=8.6, fontweight="bold",
-                     color="#1a1a1a", zorder=14,
-                     path_effects=[pe.withStroke(linewidth=2.8, foreground="white")])
-
-    fig.tight_layout()
-    return viz.save(fig, "07_gentle_ground.png", subtitle=(
-        "Green is ground at green/blue gradients (\u226419.3\u00b0) inside the drawn boundary; the dark "
-        "outline is the largest unbroken piece of it. Nothing outside the boundary is measured."))
-
-
 def run(verbose: bool = True) -> dict:
     if AREA != "superski":
         raise SystemExit("run with KZ_AREA=superski: the boundary lives in that rectangle")
@@ -362,18 +240,12 @@ def run(verbose: bool = True) -> dict:
     cmp_df = terrain_inside(dem, slope, mask)
     cmp_df.to_csv(OUT_TAB / "operating_area_terrain.csv", index=False)
 
-    gradients(slope, mask).to_csv(OUT_TAB / "operating_area_gradient_classes.csv", index=False)
-
-    gb_ha = float(cmp_df.green_blue_ha.iloc[0])
-    feasibility(gb_ha).to_csv(OUT_TAB / "operating_area_piste_feasibility.csv", index=False)
-
     sun_df = sun(mask, slope)
     sun_df.to_csv(OUT_TAB / "operating_area_sun_by_month.csv", index=False)
 
     snow_df, ctx = snow(poly, dem, slope)
     snow_df.to_csv(OUT_TAB / "operating_area_snow_by_month.csv", index=False)
 
-    published_parameters().to_csv(OUT_TAB / "published_project_parameters.csv", index=False)
     png = figure(poly, props, dem, slope, mask, ctx)
 
     if verbose:

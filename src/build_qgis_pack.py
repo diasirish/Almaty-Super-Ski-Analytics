@@ -6,9 +6,7 @@ are the analysis grid. Whenever the study window changes, run this.
 
     KZ_AREA=superski python src/build_qgis_pack.py
 
-`00_same_view_as_the_plan.png` and `operating_area.geojson` are not touched: the
-first is a one-off render for comparing with the operator's panorama, and the
-second is the boundary itself.
+`operating_area.geojson` is not touched because it is the hand-drawn boundary itself.
 """
 from __future__ import annotations
 

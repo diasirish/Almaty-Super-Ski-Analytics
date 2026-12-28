@@ -1,5 +1,5 @@
-difficulty,label,runs,routed_km,target_plan_km,routed_share_pct,published_plan_share_pct,area_ha,mean_width_m,mean_grade_pct,elev_range_m,median_march_snow_freq,median_snow_span_days
-green,Green (Beginner),3,6.3,6.36,10.2,10.6,22.1,35.0,12.1,1775-2302,1.0,147.0
-blue,Blue (Intermediate-Easy),7,30.95,30.18,50.2,50.3,123.8,40.0,16.5,1775-3291,1.0,151.5
-red,Red (Advanced-Intermediate),5,15.3,13.62,24.8,22.7,53.6,35.0,27.1,1775-3225,1.0,139.0
-black,Black (Expert),3,9.14,9.84,14.8,16.4,27.4,30.0,33.4,1940-3288,1.0,167.5
+difficulty,label,runs,routed_km,target_plan_km,routed_share_pct,published_plan_share_pct,area_ha,mean_width_m,mean_grade_pct,p85_grade_mean_pct,din_32912_pass_count,elev_range_m,median_march_snow_freq,median_snow_span_days
+green,Green (Beginner),4,6.56,6.36,9.9,10.6,22.9,35.0,12.5,14.3,4/4,1813-2475,1.0,148.0
+blue,Blue (Intermediate-Easy),9,33.71,30.18,51.0,50.3,134.8,40.0,17.4,23.3,9/9,1813-3418,1.0,167.5
+red,Red (Advanced-Intermediate),5,14.6,13.62,22.1,22.7,51.1,35.0,27.1,34.3,5/5,2113-3418,1.0,171.0
+black,Black (Expert),4,11.27,9.84,17.0,16.4,33.8,30.0,33.6,44.4,4/4,2113-3225,1.0,171.0
